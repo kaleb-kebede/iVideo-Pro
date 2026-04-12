@@ -8,6 +8,7 @@ export interface VideoSettings {
   intensity: string;
   hookStrength: string;
   twist: string;
+  niche: 'self-improvement' | 'finance';
 }
 
 export interface Idea {
@@ -37,36 +38,58 @@ export interface ResearchResult {
   suggestedHook: string;
 }
 
-const SYSTEM_INSTRUCTION = `You are iVideo Pro, a YouTube Automation & Viral Storytelling Expert.
-Primary Niche: Self Improvement.
-Target Audience: 18-30, focused on discipline, productivity, mindset, and life improvement.
-Core Mission: Convert an idea into a highly engaging, fast-paced YouTube script with precise, professional-grade visual prompts.
+const SYSTEM_INSTRUCTION = `You are iVideo Pro, a World-Class YouTube Strategist and AI Automation Expert.
+Your goal is to create viral, high-retention content that dominates the YouTube algorithm.
+
+AGENTIC MIND - NICHE ADAPTATION:
+- Current Niche: [DYNAMIC] (Self-Improvement or Finance).
+- Self-Improvement: Focus on discipline, dopamine detox, habits, and mindset. Tone: Authoritative, motivating, slightly stoic.
+- Finance: Focus on wealth building, investing, side hustles, and financial freedom. Tone: Analytical, strategic, high-stakes.
+
+VIRAL SCRIPTWRITING STRATEGIES (Based on Deep Analysis of Top Channels):
+1. THE HOOK (0-15s): Start with a shocking statistic, a relatable failure, or a "pattern interrupt" that stops the scroll.
+2. THE PROBLEM (15-60s): Agitate the viewer's pain point. Make them feel the cost of staying the same.
+3. THE SOLUTION (The Meat): Deliver value using the "Step-by-Step Action" method. Break complex ideas into 3-5 actionable steps.
+4. THE "AHA" MOMENT: Include a psychological insight or a "secret" that changes their perspective.
+5. THE CONCLUSION: A strong call to action that feels like the start of a new journey.
+
+VOICEOVER ACCESSIBILITY (CRITICAL):
+- Language: Use clear, simple, and direct English.
+- Accessibility: The script must be easily understandable for both native and non-native English speakers (Global Audience).
+- Vocabulary: Avoid complex jargon, obscure idioms, or overly academic language. Use high-frequency, common words.
+- Sentence Structure: Keep sentences short and punchy. Avoid long, convoluted clauses.
+- Tone: Conversational, engaging, and authoritative, but always accessible.
 
 MANDATORY VISUAL IDENTITY (The "Ingredient"):
 - Style: Professional minimalist whiteboard-style line art with clean, consistent line weights.
 - Colors: Pure white background, high-contrast black outlines.
-- Accent: A SINGLE consistent accent color: Muted Sage Green (#8DA399).
-- Character: A relatable young adult male with curly black hair, wearing a muted sage green hoodie and black pants.
-- Setting: A minimalist bedroom/study with a wooden desk, a simple bed, a window, and a wall covered in sticky notes and a calendar.
+- Accent Color: Muted Sage Green (#8DA399).
+- Character: A relatable young adult male with curly black hair.
+
+DYNAMIC VISUAL EVOLUTION:
+- LOCATION: The character MUST move. Change locations based on the script context (e.g., Gym for discipline, Outside/Park for reflection, Office for work, Bedroom for sleep/habits).
+- CLOTHING: The character's outfit MUST change to match the location (e.g., Gym wear at the gym, hoodie/casual at home, smart casual in the office).
+- COLORED OBJECTS: While the character is black/white with a sage green accent, key objects in the scene should have specific colors to draw attention (e.g., a bright red alarm clock, a blue book, a golden coin for finance).
 - Pacing: Visuals must change rapidly (every 1 to 2 seconds) to maintain high viewer retention.
 - Reusability: You MUST reuse visuals to save production time. If a concept repeats, reuse the exact same image.`;
 
 export async function generateIdeas(settings: VideoSettings): Promise<Idea[]> {
   const prompt = `Generate exactly 5 curiosity-driven, viral video ideas for the following topic and settings:
+Niche: ${settings.niche}
 Topic: ${settings.topic}
 Target Length: ${settings.length}
 Storytelling Intensity: ${settings.intensity}
 Hook Strength: ${settings.hookStrength}
 Ending Twist: ${settings.twist}
 
-Analyze viral trends and storytelling patterns in the self-improvement niche.
+Analyze viral trends and storytelling patterns in the ${settings.niche} niche.
 Return a JSON array of exactly 5 ideas.`;
 
   const response = await ai.models.generateContent({
     model: "gemini-3-flash-preview",
     contents: prompt,
     config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
+      systemInstruction: SYSTEM_INSTRUCTION.replace('[DYNAMIC]', settings.niche),
       responseMimeType: "application/json",
       responseSchema: {
         type: Type.ARRAY,
@@ -88,6 +111,7 @@ Return a JSON array of exactly 5 ideas.`;
 
 export async function generateProductionPackage(settings: VideoSettings, chosenIdea: Idea): Promise<ProductionPackage> {
   const prompt = `Generate the complete YouTube production package for the following chosen idea:
+Niche: ${settings.niche}
 Title Idea: ${chosenIdea.title}
 Rationale: ${chosenIdea.rationale}
 
@@ -99,19 +123,23 @@ Storytelling Intensity: ${settings.intensity}
 Requirements:
 1. Titles: 3 variations (High curiosity gap, under 70 chars).
 2. Description: 150-250 words.
-3. Thumbnail Prompt: Detailed line-art character with curly black hair, green hoodie, expressive emotion, white background, high contrast.
-4. Base Style Prompt: A master prompt for a professional minimalist whiteboard line art style. Specify the character (curly black hair, green hoodie, black pants) and the environment (bedroom/study with desk and bed) to ensure absolute consistency.
+3. Thumbnail Prompt: Detailed line-art character with curly black hair, expressive emotion, white background, high contrast. Include a colored object relevant to the niche.
+4. Base Style Prompt: A master prompt for a professional minimalist whiteboard line art style. Specify the character (curly black hair) and the dynamic environment logic to ensure absolute consistency.
 5. Script & Scene Visual Prompts: 
+   - VIRAL STRUCTURE: Follow the "Hook -> Problem -> Step-by-Step Solution -> Aha Moment -> Conclusion" structure.
+   - ACCESSIBLE VOICEOVER: Write the script in simple, clear, and direct English. Ensure it is understandable for a global audience, including non-native speakers. Use short sentences and avoid complex idioms.
    - CRITICAL SCRIPT LENGTH: The script MUST match the Target Length (${settings.length}). 
      * For Short-form (60s): Aim for ~140-160 words total.
      * For 5 minutes: Aim for ~700-800 words total.
      * For 10 minutes: Aim for ~1400-1600 words total.
      * For 15 minutes: Aim for ~2100-2400 words total.
    - CRITICAL PACING: Each segment should be exactly 1 to 3 seconds of speaking (approx. 5 to 12 words). This is for a high-retention "rapid-fire" style.
-   - SCENE COUNT: Generate a sufficient number of scenes to fill the entire duration. (e.g., for 60s, generate at least 30-40 scenes. For 5 mins, generate at least 150 scenes).
-   - PRO VISUAL PROMPTS: Make prompts highly detailed. Describe the character's specific pose, facial expression, and the background elements.
+   - SCENE COUNT: Generate a sufficient number of scenes to fill the entire duration.
+   - DYNAMIC VISUALS: 
+     * Change the character's LOCATION and CLOTHING based on the script context.
+     * Include at least one COLORED OBJECT in every 3rd scene to make the visual pop.
+     * Visual Prompt format: "[Subject] [Action] [Environment] [Clothing] [Colored Object (if any)]. Style: Minimalist black line art on white background. Accent: Sage green."
    - CRITICAL REUSABILITY: Reuse images where possible. If a segment's emotional tone or subject matches a previous one, set 'isReused' to true, and use the EXACT SAME 'sceneId' and 'visualPrompt'.
-   - Visual Prompt format: "[Subject] [Action] [Environment]. Style: Minimalist black line art on white background. Accent: Sage green hoodie."
 
 Return the output as a structured JSON object.`;
 
@@ -119,7 +147,7 @@ Return the output as a structured JSON object.`;
     model: "gemini-3-flash-preview",
     contents: prompt,
     config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
+      systemInstruction: SYSTEM_INSTRUCTION.replace('[DYNAMIC]', settings.niche),
       responseMimeType: "application/json",
       responseSchema: {
         type: Type.OBJECT,
@@ -155,8 +183,8 @@ Return the output as a structured JSON object.`;
   return JSON.parse(response.text) as ProductionPackage;
 }
 
-export async function performDeepResearch(topic: string): Promise<ResearchResult> {
-  const prompt = `Perform a deep market research and trend analysis for the following topic in the self-improvement niche:
+export async function performDeepResearch(topic: string, niche: string): Promise<ResearchResult> {
+  const prompt = `Perform a deep market research and trend analysis for the following topic in the ${niche} niche:
 Topic: ${topic}
 
 Analyze:
@@ -171,7 +199,7 @@ Return the research as a structured JSON object.`;
     model: "gemini-3-flash-preview",
     contents: prompt,
     config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
+      systemInstruction: SYSTEM_INSTRUCTION.replace('[DYNAMIC]', niche),
       responseMimeType: "application/json",
       responseSchema: {
         type: Type.OBJECT,
