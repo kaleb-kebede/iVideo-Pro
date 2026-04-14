@@ -5,7 +5,7 @@ import {
   Image as ImageIcon, FileText, ChevronRight, Clock, Zap, Target, 
   Wand2, ChevronDown, Clapperboard, LayoutTemplate, Copy, Check, Repeat, LogOut,
   LayoutList, Lightbulb, Library, Settings, HelpCircle, Search, User, Plus, Menu,
-  MoreHorizontal, ExternalLink, Trash2
+  MoreHorizontal, ExternalLink, Trash2, Brain
 } from 'lucide-react';
 import { generateIdeas, generateProductionPackage, performDeepResearch, VideoSettings, Idea, ProductionPackage, ResearchResult } from '../services/ai';
 import { saveHistory, getHistories, VideoHistory } from '../lib/history';
@@ -14,6 +14,7 @@ import { supabase } from '../lib/supabase';
 import { Session } from '@supabase/supabase-js';
 import HistoryView from './HistoryView';
 import LibraryView from './LibraryView';
+import TriggerSelector, { PSYCH_TRIGGERS } from './TriggerSelector';
 
 interface HomeProps {
   session: Session;
@@ -31,6 +32,7 @@ export default function Home({ session }: HomeProps) {
     hookStrength: 'Aggressive Stop-Scroll',
     twist: 'Call to Action Focus',
     niche: 'self-improvement',
+    triggers: [],
   });
   
   const [ideas, setIdeas] = useState<Idea[]>([]);
@@ -625,6 +627,51 @@ export default function Home({ session }: HomeProps) {
                         </div>
                       </div>
                     </div>
+
+                    {/* ── AI-Recommended Triggers ── */}
+                    {researchResult.recommendedTriggers?.length > 0 && (
+                      <div>
+                        <div className="text-[9px] md:text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-3 md:mb-4 ml-1 flex items-center gap-2">
+                          <Brain className="w-3 h-3" /> AI-Recommended Triggers
+                        </div>
+                        <div className="space-y-2">
+                          {researchResult.recommendedTriggers.map((rec, i) => {
+                            const trigger = PSYCH_TRIGGERS.find(t => t.id === rec.triggerId);
+                            if (!trigger) return null;
+                            return (
+                              <div
+                                key={i}
+                                className="flex items-start gap-3 rounded-xl p-3 border"
+                                style={{ background: trigger.bgColor, borderColor: trigger.borderColor }}
+                              >
+                                <span className="text-lg shrink-0">{trigger.emoji}</span>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: trigger.color }}>
+                                      {trigger.name}
+                                    </span>
+                                  </div>
+                                  <p className="text-[10px] text-zinc-500 leading-relaxed">{rec.reason}</p>
+                                </div>
+                                <button
+                                  onClick={() => {
+                                    if (!settings.triggers.includes(trigger.id) && settings.triggers.length < 3) {
+                                      setSettings(prev => ({ ...prev, triggers: [...prev.triggers, trigger.id] }));
+                                    }
+                                    setShowResearchModal(false);
+                                  }}
+                                  disabled={settings.triggers.includes(trigger.id) || settings.triggers.length >= 3}
+                                  className="shrink-0 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                                  style={{ borderColor: trigger.borderColor, color: trigger.color, background: trigger.bgColor }}
+                                >
+                                  {settings.triggers.includes(trigger.id) ? '✓ Added' : '+ Use'}
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="p-5 md:p-6 bg-zinc-900/30 border-t border-zinc-800/50 flex flex-col sm:flex-row gap-3">
@@ -856,6 +903,12 @@ export default function Home({ session }: HomeProps) {
                               size="sm"
                             />
 
+                            {/* ── Psychological Trigger Selector ── */}
+                            <TriggerSelector
+                              selected={settings.triggers}
+                              onChange={(ids) => setSettings({ ...settings, triggers: ids })}
+                            />
+
                             <button 
                               onClick={handleDeepResearch}
                               disabled={!settings.topic || isResearching}
@@ -867,11 +920,6 @@ export default function Home({ session }: HomeProps) {
                               <Search className="w-3.5 h-3.5" />
                               <span className="hidden xs:inline">{isResearching ? 'Analyzing...' : 'Deep Research'}</span>
                               <span className="xs:hidden">{isResearching ? '...' : 'Research'}</span>
-                            </button>
-
-                            <button className="flex items-center gap-2 bg-zinc-900/50 hover:bg-zinc-800 border border-zinc-800/30 px-3 md:px-4 py-2 rounded-xl text-[10px] md:text-[11px] font-bold text-zinc-500 hover:text-zinc-300 transition-all uppercase tracking-widest">
-                              <Plus className="w-3.5 h-3.5" />
-                              Context
                             </button>
                           </div>
                           
@@ -1362,7 +1410,7 @@ export default function Home({ session }: HomeProps) {
                               </div>
 
                               <div className="flex items-center justify-between mb-3 md:mb-4">
-                                <div className="flex items-center gap-2 md:gap-3">
+                                <div className="flex items-center gap-2 md:gap-3 flex-wrap">
                                   <h3 className={cn(
                                     "text-[9px] md:text-[10px] font-mono font-bold uppercase tracking-[0.2em]",
                                     scene.isReused ? "text-zinc-600" : "text-brand-green"
@@ -1392,6 +1440,30 @@ export default function Home({ session }: HomeProps) {
                                       <Repeat className="w-2 md:w-2.5 h-2 md:h-2.5" /> Reused
                                     </span>
                                   )}
+                                  {/* ── Trigger Badge ── */}
+                                  {scene.triggerType && scene.triggerType !== '' && (() => {
+                                    const trigger = PSYCH_TRIGGERS.find(t => t.id === scene.triggerType);
+                                    if (!trigger) return null;
+                                    return (
+                                      <motion.span
+                                        initial={{ opacity: 0, scale: 0.8 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        className="flex items-center gap-1 text-[7px] md:text-[8px] font-bold px-1.5 md:px-2 py-0.5 rounded-full border uppercase tracking-widest"
+                                        style={{
+                                          color: trigger.color,
+                                          background: trigger.bgColor,
+                                          borderColor: trigger.borderColor,
+                                        }}
+                                        title={`${trigger.name} — ${trigger.description}`}
+                                      >
+                                        <span>{trigger.emoji}</span>
+                                        <span className="hidden sm:inline">{trigger.name}</span>
+                                        {scene.triggerMoment && (
+                                          <span className="opacity-60 font-normal">· {scene.triggerMoment}</span>
+                                        )}
+                                      </motion.span>
+                                    );
+                                  })()}
                                 </div>
                               </div>
 
