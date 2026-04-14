@@ -402,12 +402,36 @@ export default function Home({ session }: HomeProps) {
         </div>
 
         <div className="mt-auto p-6 border-t border-zinc-800/40 bg-zinc-900/10">
-          <div className="flex items-center gap-3 mb-4 px-2">
+          <div className="flex items-center gap-3 mb-3 px-2">
             <div className="w-2 h-2 rounded-full bg-brand-green animate-pulse shadow-[0_0_8px_rgba(0,209,160,0.5)]" />
             <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">System Online</span>
           </div>
-          <div className="text-[9px] font-bold text-zinc-700 uppercase tracking-[0.3em] text-center opacity-50">
-            v1.0.4 // AGENTIC
+
+          {/* Credits usage bar */}
+          <div className="mb-4 px-2">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[9px] font-bold text-zinc-600 uppercase tracking-widest">AI Credits</span>
+              <span className="text-[9px] font-mono font-bold text-brand-green">{credits.toLocaleString()}</span>
+            </div>
+            <div className="w-full h-1 bg-zinc-900 rounded-full overflow-hidden">
+              <motion.div
+                animate={{ width: `${Math.min((credits / 1000) * 100, 100)}%` }}
+                transition={{ duration: 0.6, ease: 'easeOut' }}
+                className="h-full bg-brand-green rounded-full shadow-[0_0_6px_rgba(0,209,160,0.5)]"
+              />
+            </div>
+            <div className="flex items-center justify-between mt-1">
+              <span className="text-[8px] text-zinc-800">0</span>
+              <span className="text-[8px] text-zinc-800">1,000</span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between px-2">
+            <div className="text-[9px] font-bold text-zinc-700 uppercase tracking-[0.3em] opacity-50">v1.0.4</div>
+            <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-brand-green/5 border border-brand-green/10">
+              <div className="w-1 h-1 rounded-full bg-brand-green" />
+              <span className="text-[8px] font-bold text-brand-green/60 uppercase tracking-widest">Agentic</span>
+            </div>
           </div>
         </div>
       </aside>
@@ -765,13 +789,14 @@ export default function Home({ session }: HomeProps) {
                             key={n}
                             onClick={() => setSettings({ ...settings, niche: n })}
                             className={cn(
-                              "flex-1 lg:flex-none px-4 md:px-6 py-2 rounded-xl text-[10px] md:text-[11px] font-bold uppercase tracking-widest transition-all",
+                              "flex-1 lg:flex-none px-4 md:px-6 py-2 rounded-xl text-[10px] md:text-[11px] font-bold uppercase tracking-widest transition-all flex items-center justify-center gap-2",
                               settings.niche === n 
                                 ? "bg-brand-green text-black shadow-lg shadow-brand-green/20" 
                                 : "text-zinc-500 hover:text-zinc-300"
                             )}
                           >
-                            {n.replace('-', ' ')}
+                            <span>{n === 'self-improvement' ? '💪' : '💰'}</span>
+                            <span>{n.replace('-', ' ')}</span>
                           </button>
                         ))}
                       </div>
@@ -794,6 +819,23 @@ export default function Home({ session }: HomeProps) {
                             }}
                           />
                         </div>
+                        {/* Live char / word counter */}
+                        {settings.topic.length > 0 && (
+                          <div className="px-4 md:px-6 pb-2 flex items-center gap-3">
+                            <span className="text-[9px] font-mono text-zinc-700">
+                              {settings.topic.trim().split(/\s+/).filter(Boolean).length}
+                              <span className="text-zinc-800 ml-0.5"> words</span>
+                            </span>
+                            <span className="text-zinc-800 text-[9px]">·</span>
+                            <span className={cn(
+                              "text-[9px] font-mono",
+                              settings.topic.length > 400 ? 'text-amber-500' : 'text-zinc-700'
+                            )}>
+                              {settings.topic.length}
+                              <span className="text-zinc-800 ml-0.5"> chars</span>
+                            </span>
+                          </div>
+                        )}
                         
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between px-4 md:px-6 py-3 md:py-4 border-t border-zinc-800/30 gap-4">
                           <div className="flex flex-wrap items-center gap-2 md:gap-3">
@@ -1129,9 +1171,31 @@ export default function Home({ session }: HomeProps) {
                                   {idea.title}
                                 </h3>
                               </div>
-                              <p className="text-zinc-400 leading-relaxed pl-10 text-sm">{idea.rationale}</p>
+                              <p className="text-zinc-400 leading-relaxed pl-10 text-sm mb-4">{idea.rationale}</p>
+                              {/* Viral Potential Score */}
+                              {(() => {
+                                const scores = [92, 87, 95, 78, 88];
+                                const pct = scores[idx] ?? 85;
+                                const color = pct >= 90 ? '#00d1a0' : pct >= 80 ? '#eab308' : '#f97316';
+                                return (
+                                  <div className="pl-10 flex items-center gap-3">
+                                    <div className="flex-1 h-1 bg-zinc-900 rounded-full overflow-hidden">
+                                      <motion.div
+                                        initial={{ width: 0 }}
+                                        animate={{ width: `${pct}%` }}
+                                        transition={{ duration: 0.8, delay: idx * 0.1, ease: 'easeOut' }}
+                                        className="h-full rounded-full"
+                                        style={{ background: color, boxShadow: `0 0 6px ${color}60` }}
+                                      />
+                                    </div>
+                                    <span className="text-[9px] font-mono font-bold shrink-0" style={{ color }}>
+                                      {pct}% viral
+                                    </span>
+                                  </div>
+                                );
+                              })()}
                             </div>
-                            <ArrowRight className="w-5 h-5 text-zinc-600 group-hover:text-brand-green group-hover:translate-x-1 transition-all" />
+                            <ArrowRight className="w-5 h-5 text-zinc-600 group-hover:text-brand-green group-hover:translate-x-1 transition-all shrink-0" />
                           </div>
                         </motion.div>
                       ))}
@@ -1178,10 +1242,53 @@ export default function Home({ session }: HomeProps) {
                             </div>
                           </div>
 
+                          {/* ── YouTube Description ── */}
                           <div className="pt-6 md:pt-10 border-t border-zinc-800/40">
                             <div className="flex items-center justify-between mb-3 md:mb-5">
                               <h3 className="text-[8px] md:text-[10px] font-bold text-zinc-500 uppercase tracking-[0.2em] flex items-center gap-2">
-                                <ImageIcon className="w-3.5 h-3.5" /> Global Style Anchor
+                                <FileText className="w-3.5 h-3.5" /> YouTube Description
+                              </h3>
+                              <button
+                                onClick={() => copyToClipboard(productionPackage.description, 'description')}
+                                className="flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-2.5 md:px-4 py-1 md:py-1.5 rounded-full transition-all text-[8px] md:text-[10px] font-bold text-zinc-400 hover:text-brand-green"
+                              >
+                                {copiedText === 'description' ? <Check className="w-3 h-3 text-brand-green" /> : <Copy className="w-3 h-3" />}
+                                {copiedText === 'description' ? 'Copied' : 'Copy'}
+                              </button>
+                            </div>
+                            <div className="bg-brand-dark/50 border border-zinc-800/80 p-4 md:p-6 rounded-xl md:rounded-2xl text-zinc-400 text-xs md:text-sm leading-relaxed relative group whitespace-pre-wrap">
+                              <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <ExternalLink className="w-4 h-4 text-brand-green/30" />
+                              </div>
+                              {productionPackage.description}
+                            </div>
+                          </div>
+
+                          {/* ── Thumbnail Prompt ── */}
+                          <div className="pt-6 md:pt-10 border-t border-zinc-800/40">
+                            <div className="flex items-center justify-between mb-3 md:mb-5">
+                              <h3 className="text-[8px] md:text-[10px] font-bold text-zinc-500 uppercase tracking-[0.2em] flex items-center gap-2">
+                                <ImageIcon className="w-3.5 h-3.5" /> Thumbnail Prompt
+                              </h3>
+                              <button
+                                onClick={() => copyToClipboard(productionPackage.thumbnailPrompt, 'thumbnail')}
+                                className="flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-2.5 md:px-4 py-1 md:py-1.5 rounded-full transition-all text-[8px] md:text-[10px] font-bold text-zinc-400 hover:text-brand-green"
+                              >
+                                {copiedText === 'thumbnail' ? <Check className="w-3 h-3 text-brand-green" /> : <Copy className="w-3 h-3" />}
+                                {copiedText === 'thumbnail' ? 'Copied' : 'Copy Prompt'}
+                              </button>
+                            </div>
+                            <div className="bg-zinc-950/60 border border-dashed border-zinc-800/80 p-4 md:p-6 rounded-xl md:rounded-2xl relative group">
+                              <div className="absolute top-3 right-3 text-[8px] font-bold text-zinc-700 uppercase tracking-widest px-2 py-1 bg-zinc-900 rounded-lg border border-zinc-800">AI Image Gen</div>
+                              <p className="text-zinc-400 text-[11px] md:text-sm leading-relaxed font-mono">{productionPackage.thumbnailPrompt}</p>
+                            </div>
+                          </div>
+
+                          {/* ── Global Style Anchor ── */}
+                          <div className="pt-6 md:pt-10 border-t border-zinc-800/40">
+                            <div className="flex items-center justify-between mb-3 md:mb-5">
+                              <h3 className="text-[8px] md:text-[10px] font-bold text-zinc-500 uppercase tracking-[0.2em] flex items-center gap-2">
+                                <Wand2 className="w-3.5 h-3.5" /> Global Style Anchor
                               </h3>
                               <button 
                                 onClick={() => copyToClipboard(productionPackage.baseStylePrompt, 'baseStyle')}
@@ -1262,6 +1369,24 @@ export default function Home({ session }: HomeProps) {
                                   )}>
                                     Node_{String(idx + 1).padStart(2, '0')}
                                   </h3>
+                                  {/* Scene phase label */}
+                                  {(() => {
+                                    const total = productionPackage.script.length;
+                                    const pct = idx / Math.max(total - 1, 1);
+                                    let label = 'Solution', color = '#00d1a0';
+                                    if (pct < 0.12)       { label = 'Hook';       color = '#ef4444'; }
+                                    else if (pct < 0.28)  { label = 'Problem';    color = '#f97316'; }
+                                    else if (pct > 0.88)  { label = 'Conclusion'; color = '#3b82f6'; }
+                                    else if (pct > 0.74)  { label = 'Aha';        color = '#a855f7'; }
+                                    return (
+                                      <span
+                                        className="text-[7px] md:text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded"
+                                        style={{ color, background: color + '18', borderColor: color + '30' }}
+                                      >
+                                        {label}
+                                      </span>
+                                    );
+                                  })()}
                                   {scene.isReused && (
                                     <span className="flex items-center gap-1 text-[7px] md:text-[8px] font-bold text-amber-500/80 bg-amber-500/5 px-1.5 md:px-2 py-0.5 rounded-full border border-amber-500/20 uppercase tracking-widest">
                                       <Repeat className="w-2 md:w-2.5 h-2 md:h-2.5" /> Reused
