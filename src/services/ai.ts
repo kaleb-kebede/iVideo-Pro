@@ -99,14 +99,14 @@ For each scene where a trigger fires, set the 'triggerType' field to the trigger
 function buildTriggerSummary(triggers: string[]): string {
   if (!triggers || triggers.length === 0) return '';
   const TRIGGER_NAMES: Record<string, string> = {
-    loss_aversion:    'Loss Aversion — make viewers feel the cost of inaction',
-    social_proof:     'Social Proof — leverage what the top % already do',
-    curiosity_gap:    'Curiosity Gap — open loops only resolved by watching till the end',
-    identity_threat:  'Identity Threat — challenge their self-perception as capable people',
-    dopamine_loop:    'Dopamine Loop — mini-cliffhangers at the end of every 3rd scene',
-    authority_bias:   'Authority Bias — back claims with science, experts, data',
-    scarcity:         'Scarcity — urgency and fear of missing the window',
-    pattern_interrupt:'Pattern Interrupt — abrupt tone shift that snaps attention at the hook',
+    loss_aversion: 'Loss Aversion — make viewers feel the cost of inaction',
+    social_proof: 'Social Proof — leverage what the top % already do',
+    curiosity_gap: 'Curiosity Gap — open loops only resolved by watching till the end',
+    identity_threat: 'Identity Threat — challenge their self-perception as capable people',
+    dopamine_loop: 'Dopamine Loop — mini-cliffhangers at the end of every 3rd scene',
+    authority_bias: 'Authority Bias — back claims with science, experts, data',
+    scarcity: 'Scarcity — urgency and fear of missing the window',
+    pattern_interrupt: 'Pattern Interrupt — abrupt tone shift that snaps attention at the hook',
   };
   return `
 ACTIVE PSYCHOLOGICAL TRIGGERS (MANDATORY — inject these into the script):

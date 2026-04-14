@@ -316,6 +316,14 @@ export default function Home({ session }: HomeProps) {
                     showResearchModal={showResearchModal}
                     setShowResearchModal={setShowResearchModal}
                     researchResult={researchResult}
+                    histories={histories}
+                    onSelectHistory={(history) => {
+                      setSettings(history.settings);
+                      setChosenIdea(history.chosenIdea);
+                      setProductionPackage(history.productionPackage);
+                      setStep('package');
+                      setCurrentView('create');
+                    }}
                   />
                 )}
 

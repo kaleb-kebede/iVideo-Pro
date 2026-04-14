@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Zap, Search, ArrowRight, Brain, X } from 'lucide-react';
+import { Zap, Search, ArrowRight, Brain, X, Library, PlayCircle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { VideoSettings, ResearchResult } from '../../services/ai';
+import { VideoHistory } from '../../lib/history';
 import CustomDropdown from '../ui/CustomDropdown';
 import TriggerSelector, { PSYCH_TRIGGERS } from '../TriggerSelector';
 
@@ -15,6 +16,8 @@ export interface BriefViewProps {
   showResearchModal: boolean;
   setShowResearchModal: (val: boolean) => void;
   researchResult: ResearchResult | null;
+  histories: VideoHistory[];
+  onSelectHistory: (history: VideoHistory) => void;
 }
 
 export default function BriefView({
@@ -25,8 +28,12 @@ export default function BriefView({
   isResearching,
   showResearchModal,
   setShowResearchModal,
-  researchResult
+  researchResult,
+  histories,
+  onSelectHistory
 }: BriefViewProps) {
+  const [historySearch, setHistorySearch] = useState('');
+
   return (
     <>
       <motion.div
@@ -65,7 +72,7 @@ export default function BriefView({
           </div>
         </div>
 
-        <div className="relative group max-w-4xl mx-auto">
+        <div className="relative z-20 group max-w-4xl mx-auto">
           <div className="absolute -inset-1 bg-gradient-to-r from-brand-green/20 to-transparent rounded-[2rem] blur opacity-10 group-hover:opacity-20 transition duration-1000" />
           <div className="relative bg-zinc-900/40 backdrop-blur-3xl border border-zinc-800/50 rounded-[1.5rem] md:rounded-[2rem] shadow-2xl transition-all duration-500 focus-within:border-brand-green/30 focus-within:ring-1 focus-within:ring-brand-green/20">
             <div className="p-4 md:p-6 pb-2 md:pb-1">
@@ -152,6 +159,97 @@ export default function BriefView({
             </div>
           </div>
         </div>
+
+        {/* ── Recent Productions Grid (Restored) ── */}
+        <div className="pt-8">
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-3 text-white font-bold text-xl tracking-tight">
+              <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+                <Library className="w-4 h-4 text-zinc-500" />
+              </div>
+              Recent Productions
+            </div>
+            <div className="relative w-64">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-600" />
+              <input 
+                type="text"
+                placeholder="Search history..."
+                value={historySearch}
+                onChange={(e) => setHistorySearch(e.target.value)}
+                className="w-full bg-zinc-950/50 border border-zinc-800/50 rounded-xl py-2 pl-10 pr-4 text-[11px] text-zinc-400 focus:outline-none focus:border-brand-green/30 transition-all placeholder:text-zinc-800"
+              />
+            </div>
+          </div>
+          
+          {histories.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {histories
+                .filter(h => h.chosenIdea.title.toLowerCase().includes(historySearch.toLowerCase()))
+                .slice(0, 3)
+                .map((history, idx) => (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.1 }}
+                    key={`${history.id}-${idx}`}
+                    onClick={() => onSelectHistory(history)}
+                    className="group relative bg-brand-card border border-zinc-800/40 p-5 rounded-[1.5rem] cursor-pointer transition-all hover:border-brand-green/30 hover:bg-zinc-900/40 overflow-hidden shadow-xl"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-brand-green/0 via-brand-green/0 to-brand-green/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    
+                    <div className="relative flex flex-col h-full gap-4">
+                      <div className="flex items-start gap-4">
+                        <div className="w-10 h-10 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center shrink-0 group-hover:border-brand-green/30 transition-colors">
+                          <PlayCircle className="w-5 h-5 text-zinc-700 group-hover:text-brand-green transition-colors" />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-bold text-white group-hover:text-brand-green transition-colors leading-tight line-clamp-1 mb-1">
+                            {history.chosenIdea.title}
+                          </h3>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[8px] font-mono font-bold text-zinc-600 uppercase tracking-widest">
+                              {new Date(history.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                            </span>
+                            <div className="w-1 h-1 rounded-full bg-zinc-800" />
+                            <span className="text-[8px] font-mono font-bold text-zinc-600 uppercase tracking-widest">
+                              {history.settings.length}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="bg-zinc-950/30 border border-zinc-800/30 rounded-xl p-3">
+                        <p className="text-zinc-500 text-[10px] line-clamp-2 leading-relaxed font-medium italic">
+                          "{history.productionPackage.script[0]?.text}..."
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2">
+                        <div className="flex items-center gap-1.5">
+                          <div className="w-1 h-1 rounded-full bg-brand-green" />
+                          <span className="text-[8px] font-bold text-zinc-500 uppercase tracking-widest">Ready</span>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-zinc-700 group-hover:text-brand-green group-hover:translate-x-1 transition-all" />
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+            </div>
+          ) : (
+            <div className="bg-zinc-950/20 border border-zinc-800/30 rounded-[3rem] p-24 flex flex-col items-center justify-center text-center relative overflow-hidden group/empty">
+              <div className="absolute inset-0 bg-gradient-to-b from-brand-green/5 to-transparent opacity-0 group-hover/empty:opacity-100 transition-opacity duration-1000" />
+              <div className="relative mb-8">
+                <div className="absolute inset-0 bg-brand-green/10 blur-3xl rounded-full animate-pulse" />
+                <div className="w-24 h-24 rounded-3xl bg-zinc-900/50 border border-zinc-800/50 flex items-center justify-center relative z-10 shadow-2xl group-hover/empty:scale-110 transition-transform duration-700">
+                  <Library className="w-10 h-10 text-zinc-700 group-hover/empty:text-zinc-500 transition-colors" />
+                </div>
+              </div>
+              <h3 className="text-2xl font-bold text-zinc-600 mb-3 tracking-tight group-hover/empty:text-zinc-400 transition-colors">No Productions Found</h3>
+              <p className="text-zinc-700 max-w-xs mx-auto text-sm font-medium group-hover/empty:text-zinc-600 transition-colors">Your creative history will appear here once you start architecting your vision.</p>
+            </div>
+          )}
+        </div>
+
       </motion.div>
 
       <AnimatePresence>

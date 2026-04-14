@@ -15,7 +15,7 @@ export function saveHistory(userId: string, history: Omit<VideoHistory, 'id' | '
     const existing = getHistories(userId);
     const newHistory: VideoHistory = {
       ...history,
-      id: crypto.randomUUID(),
+      id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15),
       userId,
       createdAt: new Date().toISOString(),
     };
