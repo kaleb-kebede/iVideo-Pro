@@ -130,13 +130,13 @@ Required Narrative Devices:
 - The "Invisible Cost": Highlight hidden financial leaks, such as the "debt tax" (the compounding future value of money lost to interest), or "phantom wealth" (net worth locked inside an illiquid house).
 - Psychological Concepts: Always name the psychological bias at play, such as "hedonic adaptation", "lifestyle creep", or "scarcity mindset".
 
-Strict Script Structure (Finance Niche):
-- The Hook (0:00 - 1:00): Start with an immediate pattern interrupt. Use an Avatar Contrast, validate a hidden frustration, or paint a vivid psychological scene. Promise to reveal the hidden math or psychology.
-- The Setup / The Lie (1:00 - 3:00): Explain the conventional wisdom society or our parents taught us. Explain exactly why this advice feels right, and then state clearly why it is mathematically flawed or outdated.
-- The "Real Math" Deep Dive (3:00 - 7:00): This is the core of the script. Compare two scenarios year-by-year, factoring in hidden fees, taxes, maintenance, inflation, and compounding opportunity costs. Include 'Real Math' comparisons every 15 seconds.
-- The Psychological Turn (7:00 - 9:00): Shift from the math to the mind. Explain why humans fall into the bad habit you just exposed. Discuss cognitive bandwidth, social comparison (the Diderot effect), or the need to perform wealth.
-- The Framework / The Solution (9:00 - 11:00): Provide a step-by-step, actionable strategy. This must be a "systems-based approach" rather than a "willpower-based approach".
-- The Outro (11:00+): Deliver a brief, punchy sign-off. Remind the viewer that real wealth is built through boring, logical, automated steps. End with a call to action.
+Strict Script Structure (Finance Niche) (PERCENTAGE-BASED):
+- The Hook (0% - 10% of duration): Start with an immediate pattern interrupt. Use an Avatar Contrast, validate a hidden frustration, or paint a vivid psychological scene. Promise to reveal the hidden math or psychology.
+- The Setup / The Lie (10% - 25% of duration): Explain the conventional wisdom society or our parents taught us. Explain exactly why this advice feels right, and then state clearly why it is mathematically flawed or outdated.
+- The "Real Math" Deep Dive (25% - 65% of duration): This is the CORE of the script. Compare two scenarios year-by-year, factoring in hidden fees, taxes, maintenance, inflation, and compounding opportunity costs. Include 'Real Math' comparisons every 15-30 seconds of content.
+- The Psychological Turn (65% - 80% of duration): Shift from the math to the mind. Explain why humans fall into the bad habit you just exposed. Discuss cognitive bandwidth, social comparison (the Diderot effect), or the need to perform wealth.
+- The Framework / The Solution (80% - 95% of duration): Provide a step-by-step, actionable strategy. This must be a "systems-based approach" rather than a "willpower-based approach".
+- The Outro (95% - 100% of duration): Deliver a brief, punchy sign-off. Remind the viewer that real wealth is built through boring, logical, automated steps. End with a call to action.
 
 Negative Constraints (What NOT to do):
 - Do not tell people to budget every single cent (advocate for automating the big things and spending the rest guilt-free).
@@ -175,11 +175,11 @@ DYNAMIC VISUAL EVOLUTION:
 - Reusability: You MUST reuse visuals to save production time. Set 'isReused' to true if visual can be repeated.
 
 VIRAL SCRIPTWRITING STRATEGIES (Based on Deep Analysis of Top Channels):
-1. THE HOOK (0-15s): Start with a shocking statistic, a relatable failure, or a "pattern interrupt" that stops the scroll.
-2. THE PROBLEM (15-60s): Agitate the viewer's pain point. Make them feel the cost of staying the same.
-3. THE SOLUTION (The Meat): Deliver value using the "Step-by-Step Action" method. Break complex ideas into 3-5 actionable steps.
-4. THE "AHA" MOMENT: Include a psychological insight or a "secret" that changes their perspective.
-5. THE CONCLUSION: A strong call to action that feels like the start of a new journey.
+1. THE HOOK (0% - 10% of duration): Start with a shocking statistic, a relatable failure, or a "pattern interrupt" that stops the scroll.
+2. THE PROBLEM (10% - 25% of duration): Agitate the viewer's pain point. Make them feel the cost of staying the same.
+3. THE SOLUTION (25% - 85% of duration): Deliver value using the "Step-by-Step Action" method. Break complex ideas into 3-5 actionable steps.
+4. THE "AHA" MOMENT (85% - 95% of duration): Include a psychological insight or a "secret" that changes their perspective.
+5. THE CONCLUSION (95% - 100% of duration): A strong call to action that feels like the start of a new journey.
 `;
 
 function getSystemInstruction(niche: string): string {
@@ -270,11 +270,16 @@ Requirements:
    - OVERLAY TEXT: Provide key text to overlay on the video to emphasize a statistic or strong point.
    - PSYCHOLOGICAL TRIGGER INJECTION (CRITICAL): For each active trigger, identify 1-3 scenes where it fires at the optimal narrative moment and set the 'triggerType' and 'triggerMoment' fields. Do not state the trigger explicitly.
    - ACCESSIBLE VOICEOVER: Write the script in simple, clear, and direct English.
-   - CRITICAL SCRIPT LENGTH: The script MUST match the Target Length (${settings.length}). 
-     * For Short-form (60s): Aim for ~140-160 words total.
-     * For 5 minutes: Aim for ~700-800 words total.
-   - CRITICAL PACING: Each segment should be exactly 1 to 3 seconds of speaking (approx. 5 to 12 words) to match the required visual change pacing for this niche.
-   - SCENE COUNT: Generate a sufficient number of scenes to fill the entire duration.
+   - CRITICAL SCRIPT LENGTH: The script MUST match the Target Length "${settings.length}" EXACTLY. Do not truncate.
+     * CALCULATE WORD COUNT: Use a speaking rate of ~150 words per minute.
+     * For Short-form (60s): Aim for EXACTLY ~150-170 words total.
+     * For 5 minutes: Aim for EXACTLY ~750-850 words total.
+     * For 10 minutes: Aim for EXACTLY ~1500-1700 words total.
+     * For 15 minutes: Aim for EXACTLY ~2250-2500 words total.
+   - CRITICAL PACING: 
+     * Short-form: Each segment 1-3 seconds (~5-12 words).
+     * Long-form (5m+): Each segment can be 2-5 seconds (~10-25 words) to maintain narrative flow while meeting length requirements.
+   - SCENE COUNT: Generate high-quality scenes to fill the entire duration. If needed, combine multiple narrative thoughts into single scenes for longer videos.
    - DYNAMIC VISUALS: 
      * Write exact 'image_prompt' following the style, character, and environment rules dictated by your niche system instruction.
      * Use the exact Image Prompt Construction Formula if specified.

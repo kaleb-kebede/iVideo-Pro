@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Library, Menu, User, LogOut } from 'lucide-react';
+import { Library, Menu, User, LogOut, AlertCircle, RefreshCw, XCircle } from 'lucide-react';
 import { generateIdeas, generateProductionPackage, performDeepResearch, VideoSettings, Idea, ProductionPackage, ResearchResult } from '../services/ai';
 import { saveHistory, getHistories, VideoHistory } from '../lib/history';
 import { supabase } from '../lib/supabase';
 import { Session } from '@supabase/supabase-js';
+import { parseAiError, ParsedError } from '../lib/error-parser';
 
 import HistoryView from './HistoryView';
 import LibraryView from './LibraryView';
@@ -31,11 +32,11 @@ export default function Home({ session }: HomeProps) {
     niche: 'self-improvement',
     triggers: [],
   });
-  
+
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [chosenIdea, setChosenIdea] = useState<Idea | null>(null);
   const [productionPackage, setProductionPackage] = useState<ProductionPackage | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ParsedError | null>(null);
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const [isResearching, setIsResearching] = useState(false);
   const [researchResult, setResearchResult] = useState<ResearchResult | null>(null);
@@ -86,7 +87,7 @@ export default function Home({ session }: HomeProps) {
   const simulateLogs = async (logs: string[]) => {
     setAgentLogs(logs.map(l => ({ text: l, status: 'pending' })));
     for (let i = 0; i < logs.length; i++) {
-      setAgentLogs(prev => prev.map((l, idx) => 
+      setAgentLogs(prev => prev.map((l, idx) =>
         idx === i ? { ...l, status: 'loading' } : idx < i ? { ...l, status: 'completed' } : l
       ));
       await new Promise(resolve => setTimeout(resolve, 800 + Math.random() * 700));
@@ -97,7 +98,7 @@ export default function Home({ session }: HomeProps) {
   const handleDeepResearch = async () => {
     if (!settings.topic) return;
     if (credits < 20) {
-      setError("Insufficient AI credits. Please top up to continue.");
+      setError(parseAiError("Insufficient AI credits. Please top up to continue."));
       return;
     }
     setIsResearching(true);
@@ -108,7 +109,7 @@ export default function Home({ session }: HomeProps) {
       setShowResearchModal(true);
       setCredits(prev => prev - 20);
     } catch (err: any) {
-      setError(err.message || 'Deep research failed');
+      setError(parseAiError(err));
     } finally {
       setIsResearching(false);
     }
@@ -117,15 +118,15 @@ export default function Home({ session }: HomeProps) {
   const handleGenerateIdeas = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!settings.topic) return;
-    
+
     if (credits < 10) {
-      setError("Insufficient AI credits. Please top up to continue.");
+      setError(parseAiError("Insufficient AI credits. Please top up to continue."));
       return;
     }
 
     setStep('ideating');
     setError(null);
-    
+
     const ideationPromise = generateIdeas(settings);
     const simulationPromise = simulateLogs([
       "Initializing Ideator Agent...",
@@ -143,14 +144,14 @@ export default function Home({ session }: HomeProps) {
       setStep('ideas');
       setCredits(prev => prev - 10);
     } catch (err: any) {
-      setError(err.message || 'Failed to generate ideas');
+      setError(parseAiError(err));
       setStep('brief');
     }
   };
 
   const handleSelectIdea = async (idea: Idea) => {
     if (credits < 50) {
-      setError("Insufficient AI credits. Please top up to continue.");
+      setError(parseAiError("Insufficient AI credits. Please top up to continue."));
       return;
     }
 
@@ -175,7 +176,7 @@ export default function Home({ session }: HomeProps) {
       setProductionPackage(pkg);
       setStep('package');
       setCredits(prev => prev - 50);
-      
+
       if (session?.user?.id) {
         saveHistory(session.user.id, {
           topic: settings.topic,
@@ -186,7 +187,7 @@ export default function Home({ session }: HomeProps) {
         setHistories(getHistories(session.user.id));
       }
     } catch (err: any) {
-      setError(err.message || 'Failed to generate production package');
+      setError(parseAiError(err));
       setStep('ideas');
     }
   };
@@ -219,7 +220,7 @@ export default function Home({ session }: HomeProps) {
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-brand-green/5 blur-[120px] rounded-full pointer-events-none" />
 
       {/* Extracted Sidebar Navigation */}
-      <Sidebar 
+      <Sidebar
         currentView={currentView}
         setCurrentView={setCurrentView}
         reset={reset}
@@ -231,7 +232,7 @@ export default function Home({ session }: HomeProps) {
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative z-10">
         <header className="h-16 border-b border-zinc-800/40 bg-brand-dark/40 backdrop-blur-md flex items-center justify-between px-4 md:px-8 shrink-0">
-          <button 
+          <button
             onClick={() => setIsSidebarOpen(true)}
             className="p-2 -ml-2 rounded-lg hover:bg-zinc-800/50 text-zinc-400 transition-colors lg:hidden"
           >
@@ -239,15 +240,9 @@ export default function Home({ session }: HomeProps) {
           </button>
 
           <div className="flex-1" />
-          
-          {error && (
-            <div className="fixed top-4 right-1/2 translate-x-1/2 bg-red-500/90 text-white px-6 py-3 rounded-xl z-[100] font-bold shadow-2xl backdrop-blur-xl">
-              Error: {error}
-            </div>
-          )}
 
           <div className="relative">
-            <button 
+            <button
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
               className="flex items-center gap-2 md:gap-3 hover:bg-zinc-800/40 p-1.5 md:p-2 rounded-full md:rounded-xl transition-all"
             >
@@ -275,7 +270,7 @@ export default function Home({ session }: HomeProps) {
                       <div className="text-[10px] text-brand-green uppercase tracking-widest font-bold">Pro Agent Plan Active</div>
                     </div>
                     <div className="p-2">
-                      <button 
+                      <button
                         onClick={handleSignOut}
                         className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-red-500 hover:bg-red-500/10 transition-colors"
                       >
@@ -299,21 +294,21 @@ export default function Home({ session }: HomeProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
               >
-                <HistoryView 
-                  userId={session.user.id} 
+                <HistoryView
+                  userId={session.user.id}
                   onSelectHistory={(history) => {
                     setSettings(history.settings);
                     setChosenIdea(history.chosenIdea);
                     setProductionPackage(history.productionPackage);
                     setStep('package');
                     setCurrentView('create');
-                  }} 
+                  }}
                 />
               </motion.div>
             ) : currentView === 'create' ? (
               <div className="max-w-5xl mx-auto">
                 {step === 'brief' && (
-                  <BriefView 
+                  <BriefView
                     settings={settings}
                     setSettings={setSettings}
                     handleGenerateIdeas={handleGenerateIdeas}
@@ -334,7 +329,7 @@ export default function Home({ session }: HomeProps) {
                 )}
 
                 {(step === 'ideating' || step === 'producing') && (
-                  <IdeationLoadingView 
+                  <IdeationLoadingView
                     step={step}
                     elapsedTime={elapsedTime}
                     showAgentDetails={showAgentDetails}
@@ -344,14 +339,14 @@ export default function Home({ session }: HomeProps) {
                 )}
 
                 {step === 'ideas' && (
-                  <IdeasView 
+                  <IdeasView
                     ideas={ideas}
                     handleSelectIdea={handleSelectIdea}
                   />
                 )}
 
                 {step === 'package' && productionPackage && (
-                  <PackageView 
+                  <PackageView
                     productionPackage={productionPackage}
                     copiedText={copiedText}
                     copyToClipboard={copyToClipboard}
@@ -376,7 +371,7 @@ export default function Home({ session }: HomeProps) {
                 <p className="text-zinc-400 text-sm max-w-xs">
                   The {currentView} module is being optimized. Check back soon.
                 </p>
-                <button 
+                <button
                   onClick={reset}
                   className="mt-6 bg-brand-green hover:bg-brand-green/90 text-black font-bold px-6 py-2 rounded-xl transition-all text-sm"
                 >
@@ -387,6 +382,87 @@ export default function Home({ session }: HomeProps) {
           </AnimatePresence>
         </div>
       </main>
+
+      <AnimatePresence>
+        {error && (
+          <>
+            {/* System Focus Backdrop */}
+            <motion.div
+              initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}
+              animate={{ opacity: 1, backdropFilter: 'blur(4px) saturate(40%)' }}
+              exit={{ opacity: 0, backdropFilter: 'blur(0px)' }}
+              className="fixed inset-0 z-[9998] bg-black/60 pointer-events-none"
+            />
+            
+            <motion.div
+              initial={{ opacity: 0, x: 20, y: 0, scale: 0.95 }}
+              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 20, scale: 0.95 }}
+              className="fixed bottom-8 right-8 z-[10000] w-[calc(100%-4rem)] max-w-md pointer-events-auto"
+            >
+              <div className="relative group">
+                {/* Intentional Ambient Glow */}
+                <div className="absolute -inset-2 bg-brand-green/10 rounded-[2.5rem] blur-3xl opacity-100 transition-all duration-1000" />
+                
+                <div className="relative bg-zinc-950/90 backdrop-blur-3xl border border-brand-green/30 p-6 md:p-8 rounded-[1.5rem] md:rounded-[2.5rem] shadow-[0_0_100px_-20px_rgba(0,209,160,0.2)] flex flex-col gap-6">
+                  <div className="flex items-start gap-5">
+                    <div className="shrink-0 w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center relative overflow-hidden group-hover:border-red-500/30 transition-colors">
+                      <div className="absolute inset-0 bg-red-500/5 animate-pulse" />
+                      <AlertCircle className="w-6 h-6 text-red-500/90 relative z-10" />
+                    </div>
+                    
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <div className="flex items-center gap-2">
+                          <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                          <h4 className="text-white font-bold text-[10px] md:text-xs uppercase tracking-[0.3em] font-mono">
+                            {error.isRateLimit ? 'Agent Quota Exhausted' : 'System Critical Error'}
+                          </h4>
+                        </div>
+                        {error.isRateLimit && (
+                          <span className="text-[9px] font-mono font-bold text-zinc-600 uppercase bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800 tracking-widest">
+                            Err_429
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-zinc-500 text-[11px] md:text-xs leading-relaxed font-medium">
+                        {error.message}
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={() => setError(null)}
+                      className="shrink-0 p-2 hover:bg-zinc-800 rounded-xl transition-all group/x"
+                    >
+                      <XCircle className="w-5 h-5 text-zinc-700 group-hover/x:text-zinc-400" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-3 pt-6 border-t border-zinc-900">
+                    <button
+                      onClick={() => {
+                        setError(null);
+                        if (step === 'ideas' && chosenIdea) handleSelectIdea(chosenIdea);
+                        else if (step === 'brief') handleGenerateIdeas();
+                      }}
+                      className="flex-1 flex items-center justify-center gap-3 bg-brand-green text-black px-6 py-3 rounded-xl text-xs font-bold transition-all shadow-lg shadow-brand-green/20 hover:shadow-brand-green/40 hover:scale-[1.02] active:scale-[0.98] group/retry"
+                    >
+                      <RefreshCw className="w-4 h-4 group-hover/retry:rotate-180 transition-transform duration-700" />
+                      Restart Agent Sequence
+                    </button>
+                    <button
+                      onClick={() => setError(null)}
+                      className="px-6 py-3 rounded-xl text-xs font-bold text-zinc-500 hover:text-zinc-200 transition-all bg-zinc-900/50 border border-zinc-900 hover:border-zinc-800"
+                    >
+                      Acknowledge
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
