@@ -120,6 +120,33 @@ export default function PackageView({
                 {productionPackage.baseStylePrompt}
               </div>
             </div>
+
+            {/* ── Character Seeds ── */}
+            {productionPackage.character_seeds && productionPackage.character_seeds.length > 0 && (
+              <div className="pt-6 md:pt-10 border-t border-zinc-800/40">
+                <div className="flex items-center justify-between mb-3 md:mb-5">
+                  <h3 className="text-[8px] md:text-[10px] font-bold text-zinc-500 uppercase tracking-[0.2em] flex items-center gap-2">
+                    <ImageIcon className="w-3.5 h-3.5" /> Character Seeds
+                  </h3>
+                </div>
+                <div className="space-y-3">
+                  {productionPackage.character_seeds.map(seed => (
+                    <div key={seed.id} className="bg-brand-dark/50 border border-zinc-800/80 p-4 rounded-xl flex flex-col gap-2 relative group">
+                      <div className="flex justify-between items-start">
+                        <span className="text-[10px] font-bold text-brand-green uppercase bg-brand-green/10 px-2 py-0.5 rounded border border-brand-green/20">{seed.id}</span>
+                        <button 
+                          onClick={() => copyToClipboard(seed.seed_prompt, `seed-${seed.id}`)}
+                          className="shrink-0 text-zinc-500 hover:text-brand-green transition-colors"
+                        >
+                          {copiedText === `seed-${seed.id}` ? <Check className="w-3.5 h-3.5 text-brand-green" /> : <Copy className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                      <p className="text-zinc-400 text-[11px] leading-relaxed font-mono">{seed.seed_prompt}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
@@ -133,7 +160,7 @@ export default function PackageView({
               <h2 className="text-sm md:text-lg font-bold text-white tracking-tight">Voiceover Narrative</h2>
             </div>
             <button 
-              onClick={() => copyToClipboard(productionPackage.script.map(s => s.text).join(' '), 'fullScript')}
+              onClick={() => copyToClipboard(productionPackage.scenes.map(s => s.script_line).join(' '), 'fullScript')}
               className="flex items-center justify-center gap-2 bg-brand-green text-black px-4 md:px-5 py-2 md:py-2.5 rounded-full transition-all text-[9px] md:text-xs font-bold shadow-lg shadow-brand-green/20 hover:scale-105 active:scale-95 w-full sm:w-auto"
             >
               {copiedText === 'fullScript' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -143,7 +170,7 @@ export default function PackageView({
           <div className="p-5 md:p-10">
             <div className="bg-zinc-950/40 border border-zinc-800/50 p-5 md:p-8 rounded-2xl md:rounded-3xl text-zinc-200 text-sm md:text-lg leading-relaxed font-serif italic relative">
               <div className="absolute -top-2 md:-top-3 -left-2 md:-left-3 text-2xl md:text-4xl text-brand-green/20 font-serif">"</div>
-              {productionPackage.script.map(s => s.text).join(' ')}
+              {productionPackage.scenes.map(s => s.script_line).join(' ')}
               <div className="absolute -bottom-6 md:-bottom-8 -right-2 md:-right-3 text-2xl md:text-4xl text-brand-green/20 font-serif rotate-180">"</div>
             </div>
           </div>
@@ -160,12 +187,12 @@ export default function PackageView({
               <h2 className="text-base md:text-lg font-bold text-white tracking-tight">Storyboard</h2>
             </div>
             <div className="text-[9px] md:text-[10px] font-mono text-zinc-500 bg-zinc-950 px-2 md:px-3 py-1 md:py-1.5 rounded-full border border-zinc-800 uppercase tracking-widest">
-              {productionPackage.script.length} Nodes
+              {productionPackage.scenes.length} Nodes
             </div>
           </div>
           
           <div className="p-6 md:p-10 space-y-8 md:space-y-10 overflow-y-auto custom-scrollbar flex-1">
-            {productionPackage.script.map((scene, idx) => (
+            {productionPackage.scenes.map((scene, idx) => (
               <div key={idx} className="relative pl-8 md:pl-10 border-l border-zinc-800/80 pb-8 md:pb-10 last:pb-0 group">
                 <div className={cn(
                   "absolute w-4 h-4 md:w-5 md:h-5 border-2 rounded-full -left-[9px] md:-left-[11px] top-0 flex items-center justify-center transition-all duration-500",
@@ -184,9 +211,12 @@ export default function PackageView({
                     )}>
                       Node_{String(idx + 1).padStart(2, '0')}
                     </h3>
+                    <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">
+                      {scene.character_id || 'N/A'}
+                    </span>
                     {/* Scene phase label */}
                     {(() => {
-                      const total = productionPackage.script.length;
+                      const total = productionPackage.scenes.length;
                       const pct = idx / Math.max(total - 1, 1);
                       let label = 'Solution', color = '#00d1a0';
                       if (pct < 0.12)       { label = 'Hook';       color = '#ef4444'; }
@@ -235,7 +265,14 @@ export default function PackageView({
                 </div>
 
                 <div className="mb-4 md:mb-6">
-                  <p className="text-sm md:text-base text-zinc-200 leading-relaxed font-serif">"{scene.text}"</p>
+                  {scene.timestamp && <div className="text-[10px] font-mono font-bold text-zinc-500 mb-1.5">{scene.timestamp}</div>}
+                  <p className="text-sm md:text-base text-zinc-200 leading-relaxed font-serif">"{scene.script_line}"</p>
+                  {scene.overlay_text && (
+                    <div className="mt-3 bg-brand-green/10 border border-brand-green/20 rounded-lg p-2.5 inline-block">
+                      <span className="text-[9px] font-bold text-brand-green uppercase tracking-widest block mb-1">Overlay Text</span>
+                      <span className="text-xs font-bold text-white uppercase">{scene.overlay_text}</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className={cn(
@@ -253,11 +290,11 @@ export default function PackageView({
                         "text-xs font-mono leading-relaxed",
                         scene.isReused ? "text-zinc-600" : "text-zinc-400 group-hover/prompt:text-zinc-200 transition-colors"
                       )}>
-                        {scene.visualPrompt}
+                        {scene.image_prompt}
                       </p>
                     </div>
                     <button 
-                      onClick={() => copyToClipboard(scene.visualPrompt, `scene-${idx}`)}
+                      onClick={() => copyToClipboard(scene.image_prompt, `scene-${idx}`)}
                       className="shrink-0 text-zinc-500 hover:text-brand-green bg-zinc-900/80 hover:bg-zinc-800 p-2.5 rounded-xl transition-all border border-zinc-800 shadow-lg"
                     >
                       {copiedText === `scene-${idx}` ? <Check className="w-4 h-4 text-brand-green" /> : <Copy className="w-4 h-4" />}

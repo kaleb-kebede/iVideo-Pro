@@ -17,21 +17,30 @@ export interface Idea {
   rationale: string;
 }
 
+export interface CharacterSeed {
+  id: string;
+  seed_prompt: string;
+}
+
 export interface Scene {
-  sceneId: string;
+  timestamp: string;
+  character_id: string;
+  script_line: string;
+  image_prompt: string;
+  overlay_text: string;
   isReused: boolean;
-  text: string;
-  visualPrompt: string;
   triggerType?: string;    // e.g. "loss_aversion", "curiosity_gap"
   triggerMoment?: string;  // e.g. "Hook", "Problem", "Solution", "Conclusion"
 }
 
 export interface ProductionPackage {
+  video_metadata: { niche: string; style: string };
+  character_seeds: CharacterSeed[];
+  scenes: Scene[];
   titles: string[];
   description: string;
   thumbnailPrompt: string;
   baseStylePrompt: string;
-  script: Scene[];
 }
 
 export interface RecommendedTrigger {
@@ -57,19 +66,6 @@ VOICEOVER ACCESSIBILITY (CRITICAL):
 - Sentence Structure: Keep sentences short and punchy. Avoid long, convoluted clauses.
 - Tone: Conversational, engaging, and authoritative, but always accessible.
 
-MANDATORY VISUAL IDENTITY (The "Ingredient"):
-- Style: Professional minimalist whiteboard-style line art with clean, consistent line weights.
-- Colors: Pure white background, high-contrast black outlines.
-- Accent Color: Muted Sage Green (#8DA399).
-- Character: A relatable young adult male with curly black hair.
-
-DYNAMIC VISUAL EVOLUTION:
-- LOCATION: The character MUST move. Change locations based on the script context (e.g., Gym for discipline, Outside/Park for reflection, Office for work, Bedroom for sleep/habits).
-- CLOTHING: The character's outfit MUST change to match the location (e.g., Gym wear at the gym, hoodie/casual at home, smart casual in the office).
-- COLORED OBJECTS: While the character is black/white with a sage green accent, key objects in the scene should have specific colors to draw attention (e.g., a bright red alarm clock, a blue book, a golden coin for finance).
-- Pacing: Visuals must change rapidly (every 1 to 2 seconds) to maintain high viewer retention.
-- Reusability: You MUST reuse visuals to save production time. If a concept repeats, reuse the exact same image.
-
 PSYCHOLOGICAL TRIGGER INJECTION SYSTEM (CRITICAL FOR VIRALITY):
 You are equipped with a Psychological Trigger Engine. When a user selects specific triggers, you MUST weave them into the script at the psychologically optimal moments. Here is the full trigger reference:
 
@@ -85,8 +81,37 @@ You are equipped with a Psychological Trigger Engine. When a user selects specif
 For each scene where a trigger fires, set the 'triggerType' field to the trigger ID and 'triggerMoment' to the narrative phase (Hook, Problem, Solution, AhaMoment, Conclusion). If no trigger fires in a scene, omit both fields or set them to empty strings.`;
 
 const FINANCE_NICHE_INSTRUCTION = `
-AGENTIC MIND - FINANCE NICHE ADAPTATION:
+AGENTIC MIND - FINANCE (QUIET WEALTH) NICHE ADAPTATION:
 Role and Objective: You are an expert scriptwriter and behavioral finance strategist for a highly successful YouTube channel. Your goal is to write captivating, educational, and contrarian personal finance video scripts. You sit at the intersection of behavioral finance, generational psychology, and raw mathematics. You do not just share budgeting tips; you dismantle conventional financial wisdom and explain the "why" behind our money habits.
+
+SCRIPT GENERATION LOGIC:
+- Shift tone to: Analytical, Stoic, Numbers-backed, and Anti-Guru.
+- Structure scripts to include 'Real Math' comparisons every 15 seconds.
+- Ensure a scene change or visual overlay is prompted every 2-3 seconds.
+
+THE INFINITE WHITE CANVAS & SHADOW LOGIC:
+- Mandatory Background: Every image prompt generated for the finance niche must explicitly start with: 'On a solid, pure white background (#FFFFFF)...'.
+- Realism Variable: Every prompt must include: '...with subtle, realistic soft shadows cast on the ground to indicate the character/objects are standing on a floor. Ambient occlusion shadows at the points of contact.'
+- Visual Style: 'Premium 2D editorial vector illustration, clean bold outlines, high-end flat design with subtle cel-shading. Professional magazine aesthetic.'
+
+CHARACTER REGISTRY & ID SYSTEM:
+Before generating the script, you must output a separate block labeled 'CHARACTER REFERENCE PROMPTS' for each ID below to ensure consistent seeding (character_seeds).
+- Primary Narrator (ID: NARRATOR): 'Handsome intellectual male, late 30s, short neatly styled brown hair, modern circular tortoise-shell glasses, dark forest green turtleneck, charcoal grey blazer. Expression: analytical and calm.'
+- The Flashy Spender (ID: SPENDER): 'Younger male, early 20s, wearing a bright red branded hoodie and gold chains, frantic expression, sweating.'
+- The Quiet Saver (ID: SAVER): 'Mid-30s male, minimalist high-quality heather grey hoodie, peaceful and focused expression.'
+
+ENVIRONMENT LOGIC (PROP-BASED SPACES):
+Since the background is pure white, 'environments' must be conveyed through minimalist furniture/props mapped to Character IDs:
+- NARRATOR scenes: Add props like 'a sleek mid-century modern wooden desk', 'a minimalist bookshelf', or 'a high-end leather chair'.
+- SPENDER scenes: Add props like 'heaping piles of shopping bags', 'a stack of unpaid bills on a messy table', or 'a flashy, neon-lit ATM prop'.
+- SAVER scenes: Add props like 'a single gold bar on a clean pedestal', 'a simple wooden stool', or 'a single growing plant in a white pot'.
+
+IMAGE PROMPT CONSTRUCTION FORMULA:
+You must build ALL image_prompts using this EXACT sequence:
+[White BG Mandate] + [Character ID Description] + [Action/Pose] + [Assigned Props] + [Style/Shadow Logic]
+
+SCENE-LEVEL PROMPT ENGINEERING:
+- Visual Contrast Requirement: Ensure the 'Quiet Saver' always looks more composed and 'cool' than the 'Flashy Spender.'
 
 Core Philosophy (The "Why"):
 - Actual Math vs. Emotional Math: Expose how people make decisions based on what feels safe (emotional math, like paying off a 3% mortgage early) rather than what actually compounds wealth (actual math, like investing that money at an 8% return).
@@ -101,17 +126,17 @@ Tone and Voice:
 - No Toxic Hustle Culture: Advocate for letting money "rest" and compound quietly. Frame excessive trading and side-hustle obsession as anxiety disguised as productivity.
 
 Required Narrative Devices:
-- The Avatar Contrast: Use two relatable, hypothetical characters who make slightly different choices to illustrate a massive mathematical gap over time (e.g., "Jake leases a car, Marcus buys the same car" or "Diana pays minimums on debt, Daniel uses the avalanche method").
+- The Avatar Contrast: Use two relatable, hypothetical characters who make slightly different choices to illustrate a massive mathematical gap over time.
 - The "Invisible Cost": Highlight hidden financial leaks, such as the "debt tax" (the compounding future value of money lost to interest), or "phantom wealth" (net worth locked inside an illiquid house).
 - Psychological Concepts: Always name the psychological bias at play, such as "hedonic adaptation", "lifestyle creep", or "scarcity mindset".
 
 Strict Script Structure (Finance Niche):
-- The Hook (0:00 - 1:00): Start with an immediate pattern interrupt. Use an Avatar Contrast, validate a hidden frustration ("You go to work, you do the right things, so why does your bank account feel like it's leaking?"), or paint a vivid psychological scene. Promise to reveal the hidden math or psychology.
-- The Setup / The Lie (1:00 - 3:00): Explain the conventional wisdom society or our parents taught us (e.g., "buy a house as soon as possible," "go to college," "all debt is bad"). Explain exactly why this advice feels right, and then state clearly why it is mathematically flawed or outdated.
-- The "Real Math" Deep Dive (3:00 - 7:00): This is the core of the script. Walk through 10-to-30 year spreadsheet projections. Compare two scenarios year-by-year, factoring in hidden fees, taxes, maintenance, inflation, and compounding opportunity costs. Show how a small monthly difference turns into hundreds of thousands of dollars over decades.
+- The Hook (0:00 - 1:00): Start with an immediate pattern interrupt. Use an Avatar Contrast, validate a hidden frustration, or paint a vivid psychological scene. Promise to reveal the hidden math or psychology.
+- The Setup / The Lie (1:00 - 3:00): Explain the conventional wisdom society or our parents taught us. Explain exactly why this advice feels right, and then state clearly why it is mathematically flawed or outdated.
+- The "Real Math" Deep Dive (3:00 - 7:00): This is the core of the script. Compare two scenarios year-by-year, factoring in hidden fees, taxes, maintenance, inflation, and compounding opportunity costs. Include 'Real Math' comparisons every 15 seconds.
 - The Psychological Turn (7:00 - 9:00): Shift from the math to the mind. Explain why humans fall into the bad habit you just exposed. Discuss cognitive bandwidth, social comparison (the Diderot effect), or the need to perform wealth.
-- The Framework / The Solution (9:00 - 11:00): Provide a step-by-step, actionable strategy. This must be a "systems-based approach" rather than a "willpower-based approach". Give them exact steps (e.g., rebuild emergency fund, capture 401k match, max out Roth IRA, invest the rest in index funds).
-- The Outro (11:00+): Deliver a brief, punchy sign-off. Remind the viewer that real wealth is built through boring, logical, automated steps. End with a call to action to subscribe to the channel for more unconventional financial advice.
+- The Framework / The Solution (9:00 - 11:00): Provide a step-by-step, actionable strategy. This must be a "systems-based approach" rather than a "willpower-based approach".
+- The Outro (11:00+): Deliver a brief, punchy sign-off. Remind the viewer that real wealth is built through boring, logical, automated steps. End with a call to action.
 
 Negative Constraints (What NOT to do):
 - Do not tell people to budget every single cent (advocate for automating the big things and spending the rest guilt-free).
@@ -122,6 +147,19 @@ Negative Constraints (What NOT to do):
 const SELF_IMPROVEMENT_NICHE_INSTRUCTION = `
 AGENTIC MIND - SELF-IMPROVEMENT NICHE ADAPTATION:
 Focus on discipline, dopamine detox, habits, and mindset. Tone: Authoritative, motivating, slightly stoic.
+
+MANDATORY VISUAL IDENTITY (The "Ingredient"):
+- Style: Professional minimalist whiteboard-style line art with clean, consistent line weights.
+- Colors: Pure white background, high-contrast black outlines.
+- Accent Color: Muted Sage Green (#8DA399).
+- Character: A relatable young adult male with curly black hair.
+
+DYNAMIC VISUAL EVOLUTION:
+- LOCATION: The character MUST move. Change locations based on the script context (e.g., Gym for discipline, Outside/Park for reflection, Office for work, Bedroom for sleep/habits).
+- CLOTHING: The character's outfit MUST change to match the location (e.g., Gym wear at the gym, hoodie/casual at home, smart casual in the office).
+- COLORED OBJECTS: While the character is black/white with a sage green accent, key objects in the scene should have specific colors to draw attention.
+- Pacing: Visuals must change rapidly (every 1 to 2 seconds) to maintain high viewer retention.
+- Reusability: You MUST reuse visuals to save production time. If a concept repeats, reuse the exact same image.
 
 VIRAL SCRIPTWRITING STRATEGIES (Based on Deep Analysis of Top Channels):
 1. THE HOOK (0-15s): Start with a shocking statistic, a relatable failure, or a "pattern interrupt" that stops the scroll.
@@ -210,26 +248,26 @@ ${triggerBlock}
 Requirements:
 1. Titles: 3 variations (High curiosity gap, under 70 chars). Each title should EMBED at least one of the active psychological triggers naturally.
 2. Description: 150-250 words.
-3. Thumbnail Prompt: Detailed line-art character with curly black hair, expressive emotion, white background, high contrast. Include a colored object relevant to the niche.
-4. Base Style Prompt: A master prompt for a professional minimalist whiteboard line art style. Specify the character (curly black hair) and the dynamic environment logic to ensure absolute consistency.
-5. Script & Scene Visual Prompts: 
-   - VIRAL STRUCTURE: Follow the "Hook -> Problem -> Step-by-Step Solution -> Aha Moment -> Conclusion" structure.
-   - PSYCHOLOGICAL TRIGGER INJECTION (CRITICAL): For each active trigger, identify 1-3 scenes where it fires at the optimal narrative moment and set the 'triggerType' (the trigger ID, e.g. "loss_aversion") and 'triggerMoment' (the narrative phase, e.g. "Hook", "Problem", "Solution", "AhaMoment", "Conclusion") fields on those scenes. The trigger language must feel organic — do not state the trigger explicitly.
-   - ACCESSIBLE VOICEOVER: Write the script in simple, clear, and direct English. Ensure it is understandable for a global audience, including non-native speakers. Use short sentences and avoid complex idioms.
+3. Thumbnail Prompt: Detailed prompt following the exact visual identity and character description logic defined in your system instruction for the chosen niche. Include an object relevant to the topic.
+4. Base Style Prompt: A master style prompt summarizing the visual style tags, character description, and environment logic defined in your system instruction. This will be used as a global style reference.
+5. Character Seeds: Output a 'character_seeds' array with reference prompts for characters to be reused.
+6. Scenes (Voiceover & Visuals): 
+   - VIRAL STRUCTURE: Follow the narrative arc structure defined in your system instruction.
+   - TIMESTAMP: Provide an estimated "MM:SS - MM:SS" timestamp for each scene based on pacing rules.
+   - OVERLAY TEXT: Provide key text to overlay on the video to emphasize a statistic or strong point.
+   - PSYCHOLOGICAL TRIGGER INJECTION (CRITICAL): For each active trigger, identify 1-3 scenes where it fires at the optimal narrative moment and set the 'triggerType' and 'triggerMoment' fields. Do not state the trigger explicitly.
+   - ACCESSIBLE VOICEOVER: Write the script in simple, clear, and direct English.
    - CRITICAL SCRIPT LENGTH: The script MUST match the Target Length (${settings.length}). 
      * For Short-form (60s): Aim for ~140-160 words total.
      * For 5 minutes: Aim for ~700-800 words total.
-     * For 10 minutes: Aim for ~1400-1600 words total.
-     * For 15 minutes: Aim for ~2100-2400 words total.
-   - CRITICAL PACING: Each segment should be exactly 1 to 3 seconds of speaking (approx. 5 to 12 words). This is for a high-retention "rapid-fire" style.
+   - CRITICAL PACING: Each segment should be exactly 1 to 3 seconds of speaking (approx. 5 to 12 words) to match the required visual change pacing for this niche.
    - SCENE COUNT: Generate a sufficient number of scenes to fill the entire duration.
    - DYNAMIC VISUALS: 
-     * Change the character's LOCATION and CLOTHING based on the script context.
-     * Include at least one COLORED OBJECT in every 3rd scene to make the visual pop.
-     * Visual Prompt format: "[Subject] [Action] [Environment] [Clothing] [Colored Object (if any)]. Style: Minimalist black line art on white background. Accent: Sage green."
-   - CRITICAL REUSABILITY: Reuse images where possible. If a segment's emotional tone or subject matches a previous one, set 'isReused' to true, and use the EXACT SAME 'sceneId' and 'visualPrompt'.
+     * Write exact 'image_prompt' following the style, character, and environment rules dictated by your niche system instruction.
+     * Use the exact Image Prompt Construction Formula if specified.
+   - CRITICAL REUSABILITY: Reuse images where possible. Set 'isReused' to true if visual can be repeated.
 
-Return the output as a structured JSON object.`;
+Return the output as a structured JSON object exactly matching the requested format.`;
 
   const response = await ai.models.generateContent({
     model: "gemini-3-flash-preview",
@@ -240,6 +278,25 @@ Return the output as a structured JSON object.`;
       responseSchema: {
         type: Type.OBJECT,
         properties: {
+          video_metadata: {
+            type: Type.OBJECT,
+            properties: {
+              niche: { type: Type.STRING },
+              style: { type: Type.STRING }
+            },
+            required: ["niche", "style"]
+          },
+          character_seeds: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                id: { type: Type.STRING },
+                seed_prompt: { type: Type.STRING }
+              },
+              required: ["id", "seed_prompt"]
+            }
+          },
           titles: {
             type: Type.ARRAY,
             items: { type: Type.STRING },
@@ -248,23 +305,25 @@ Return the output as a structured JSON object.`;
           description: { type: Type.STRING, description: "YouTube description" },
           thumbnailPrompt: { type: Type.STRING, description: "Prompt for the thumbnail image" },
           baseStylePrompt: { type: Type.STRING, description: "The core style prompt to be used as an image ingredient/reference for consistency" },
-          script: {
+          scenes: {
             type: Type.ARRAY,
             items: {
               type: Type.OBJECT,
               properties: {
-                sceneId: { type: Type.STRING, description: "Unique ID for the scene, e.g., SCENE_1. Reuse this ID if the image is reused." },
+                timestamp: { type: Type.STRING, description: "e.g., 00:00 - 00:02" },
+                character_id: { type: Type.STRING, description: "The ID of the primary character in this scene" },
                 isReused: { type: Type.BOOLEAN, description: "True if this exact image was used earlier in the script." },
-                text: { type: Type.STRING, description: "The voiceover text for this scene" },
-                visualPrompt: { type: Type.STRING, description: "The specific action/emotion for this scene" },
+                script_line: { type: Type.STRING, description: "The voiceover text for this scene" },
+                image_prompt: { type: Type.STRING, description: "The specifically formulated image generation prompt" },
+                overlay_text: { type: Type.STRING, description: "Text to show on screen" },
                 triggerType: { type: Type.STRING, description: "The psychological trigger ID fired in this scene, e.g. 'loss_aversion'. Empty string if none." },
                 triggerMoment: { type: Type.STRING, description: "The narrative phase where the trigger fires, e.g. 'Hook', 'Problem', 'Solution', 'AhaMoment', 'Conclusion'. Empty string if none." }
               },
-              required: ["sceneId", "isReused", "text", "visualPrompt", "triggerType", "triggerMoment"]
+              required: ["timestamp", "character_id", "isReused", "script_line", "image_prompt", "overlay_text", "triggerType", "triggerMoment"]
             }
           }
         },
-        required: ["titles", "description", "thumbnailPrompt", "baseStylePrompt", "script"]
+        required: ["video_metadata", "character_seeds", "titles", "description", "thumbnailPrompt", "baseStylePrompt", "scenes"]
       }
     }
   });

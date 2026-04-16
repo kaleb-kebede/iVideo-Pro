@@ -220,7 +220,7 @@ export default function BriefView({
                       
                       <div className="bg-zinc-950/30 border border-zinc-800/30 rounded-xl p-3">
                         <p className="text-zinc-500 text-[10px] line-clamp-2 leading-relaxed font-medium italic">
-                          "{history.productionPackage.script[0]?.text}..."
+                          "{history.productionPackage.scenes?.[0]?.script_line}..."
                         </p>
                       </div>
 
