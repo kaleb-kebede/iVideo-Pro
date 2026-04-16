@@ -70,7 +70,7 @@ export default function HistoryView({ userId, onSelectHistory }: HistoryViewProp
         case 'title':
           return a.chosenIdea.title.localeCompare(b.chosenIdea.title);
         case 'scenes':
-          return b.productionPackage.script.length - a.productionPackage.script.length;
+          return (b.productionPackage.scenes?.length || 0) - (a.productionPackage.scenes?.length || 0);
         default:
           return 0;
       }
@@ -336,7 +336,7 @@ export default function HistoryView({ userId, onSelectHistory }: HistoryViewProp
                     </div>
                     <div className="flex items-center gap-1.5 bg-zinc-950/80 px-2 md:px-2.5 py-1 rounded-lg border border-zinc-800/50 text-[7px] md:text-[8px] font-mono font-bold text-zinc-400 uppercase tracking-widest">
                       <PlayCircle className="w-2 md:w-2.5 h-2 md:h-2.5 text-brand-green/40" />
-                      {history.productionPackage.script.length} Scenes
+                      {history.productionPackage.scenes?.length || 0} Scenes
                     </div>
                   </div>
 
@@ -353,7 +353,7 @@ export default function HistoryView({ userId, onSelectHistory }: HistoryViewProp
                       "text-zinc-500 leading-relaxed font-medium italic",
                       viewMode === 'grid' ? "text-[9px] md:text-[10px] line-clamp-2" : "text-[10px] md:text-[11px] line-clamp-1"
                     )}>
-                      "{history.productionPackage.script.slice(0, 3).map(s => s.text).join(' ')}..."
+                      "{history.productionPackage.scenes?.slice(0, 3).map(s => s.script_line).join(' ')}..."
                     </p>
                     <div className="absolute bottom-0 left-0 right-0 h-4 bg-gradient-to-t from-brand-card to-transparent pointer-events-none opacity-50" />
                   </div>

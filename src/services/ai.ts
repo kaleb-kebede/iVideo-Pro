@@ -152,14 +152,27 @@ MANDATORY VISUAL IDENTITY (The "Ingredient"):
 - Style: Professional minimalist whiteboard-style line art with clean, consistent line weights.
 - Colors: Pure white background, high-contrast black outlines.
 - Accent Color: Muted Sage Green (#8DA399).
-- Character: A relatable young adult male with curly black hair.
+
+CHARACTER REGISTRY & ID SYSTEM:
+Before generating the script, you must output a separate block labeled 'CHARACTER REFERENCE PROMPTS' for each ID below to ensure consistent seeding (character_seeds).
+- Primary Character (ID: PROTAGONIST): 'A relatable young adult male with curly black hair, expressive eyes, minimalist linework. Expression: Determined and focused.'
+
+ENVIRONMENT LOGIC (PROP-BASED SPACES):
+Since the background is pure white (#FFFFFF), 'environments' must be conveyed through minimalist props:
+- GYM scenes: Props like 'a simple barbell outline', 'a minimalist bench press', or 'a kettlebell'.
+- REFLECTION/PARK scenes: Props like 'a single stylized tree', 'a minimalist wooden bench', or 'a simple sun icon'.
+- WORK/OFFICE scenes: Props like 'a clean minimalist laptop outline', 'a simple desk lamp', or 'a focused work stopwatch'.
+- HABITS/BEDROOM scenes: Props like 'a simple bed frame sketch', 'a bright red alarm clock', or 'a glass of water'.
+
+IMAGE PROMPT CONSTRUCTION FORMULA:
+You must build ALL image_prompts using this EXACT sequence:
+'On a solid, pure white background (#FFFFFF), [Character ID Description] [Action/Pose] [Assigned Props]. Style: Minimalist black line art on white background. Accent: Sage green.'
 
 DYNAMIC VISUAL EVOLUTION:
-- LOCATION: The character MUST move. Change locations based on the script context (e.g., Gym for discipline, Outside/Park for reflection, Office for work, Bedroom for sleep/habits).
-- CLOTHING: The character's outfit MUST change to match the location (e.g., Gym wear at the gym, hoodie/casual at home, smart casual in the office).
-- COLORED OBJECTS: While the character is black/white with a sage green accent, key objects in the scene should have specific colors to draw attention.
+- CLOTHING: The character's outfit MUST change slightly to match the action (e.g., Gym tank top for gym, hoodie for reflection, collared shirt for work).
+- COLORED OBJECTS: While the character is black/white with a sage green accent, ONE key object in the scene should have a specific bold color (e.g., bright red for an alarm, golden for a coin, blue for a book).
 - Pacing: Visuals must change rapidly (every 1 to 2 seconds) to maintain high viewer retention.
-- Reusability: You MUST reuse visuals to save production time. If a concept repeats, reuse the exact same image.
+- Reusability: You MUST reuse visuals to save production time. Set 'isReused' to true if visual can be repeated.
 
 VIRAL SCRIPTWRITING STRATEGIES (Based on Deep Analysis of Top Channels):
 1. THE HOOK (0-15s): Start with a shocking statistic, a relatable failure, or a "pattern interrupt" that stops the scroll.
