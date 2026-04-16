@@ -239,6 +239,12 @@ export default function Home({ session }: HomeProps) {
           </button>
 
           <div className="flex-1" />
+          
+          {error && (
+            <div className="fixed top-4 right-1/2 translate-x-1/2 bg-red-500/90 text-white px-6 py-3 rounded-xl z-[100] font-bold shadow-2xl backdrop-blur-xl">
+              Error: {error}
+            </div>
+          )}
 
           <div className="relative">
             <button 
