@@ -11,6 +11,7 @@ export interface SidebarProps {
   isSidebarOpen: boolean;
   setIsSidebarOpen: (isOpen: boolean) => void;
   credits: number;
+  isProcessing?: boolean;
 }
 
 export default function Sidebar({
@@ -19,7 +20,8 @@ export default function Sidebar({
   reset,
   isSidebarOpen,
   setIsSidebarOpen,
-  credits
+  credits,
+  isProcessing = false
 }: SidebarProps) {
   return (
     <>
@@ -100,10 +102,14 @@ export default function Sidebar({
 
         <div className="mt-auto p-6 border-t border-zinc-800/40 bg-zinc-900/10">
           <div className="flex items-center gap-3 mb-3 px-2">
-            <div className="w-2 h-2 rounded-full bg-brand-green animate-pulse shadow-[0_0_8px_rgba(0,209,160,0.5)]" />
-            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">System Online</span>
+            <div className={cn(
+              "w-2 h-2 rounded-full transition-all duration-500 shadow-[0_0_8px_rgba(0,209,160,0.5)]",
+              isProcessing ? "bg-brand-green animate-pulse" : "bg-zinc-700"
+            )} />
+            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
+              {isProcessing ? 'Agent Active' : 'System Ready'}
+            </span>
           </div>
-
           <div className="mb-4 px-2">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[9px] font-bold text-zinc-600 uppercase tracking-widest">AI Credits</span>

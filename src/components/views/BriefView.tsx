@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { Zap, Search, ArrowRight, Brain, X, Library, PlayCircle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { VideoSettings, ResearchResult } from '../../services/ai';
@@ -19,6 +19,101 @@ export interface BriefViewProps {
   histories: VideoHistory[];
   onSelectHistory: (history: VideoHistory) => void;
 }
+
+const HolographicCard = ({ history, index, onClick }: { history: VideoHistory, index: number, onClick: () => void }) => {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const mouseXSpring = useSpring(x);
+  const mouseYSpring = useSpring(y);
+
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["7deg", "-7deg"]);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-7deg", "7deg"]);
+
+  const glareX = useTransform(mouseXSpring, [-0.5, 0.5], ["0%", "100%"]);
+  const glareY = useTransform(mouseYSpring, [-0.5, 0.5], ["0%", "100%"]);
+
+  const glareBackground = useTransform(
+    [glareX, glareY],
+    ([gx, gy]) => `radial-gradient(circle at ${gx} ${gy}, rgba(0, 209, 160, 0.15) 0%, transparent 80%)`
+  );
+
+  function handleMouseMove(event: React.MouseEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const width = rect.width;
+    const height = rect.height;
+    const mouseX = event.clientX - rect.left;
+    const mouseY = event.clientY - rect.top;
+    const xPct = mouseX / width - 0.5;
+    const yPct = mouseY / height - 0.5;
+    x.set(xPct);
+    y.set(yPct);
+  }
+
+  function handleMouseLeave() {
+    x.set(0);
+    y.set(0);
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.1 }}
+      style={{
+        rotateX,
+        rotateY,
+        transformStyle: "preserve-3d",
+      }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      onClick={onClick}
+      className="group relative bg-brand-card border border-zinc-800/40 p-5 rounded-[1.5rem] cursor-pointer transition-all hover:border-brand-green/30 hover:bg-zinc-900/40 overflow-hidden shadow-xl"
+    >
+      {/* Holographic Glare Overlay */}
+      <motion.div 
+        style={{ background: glareBackground }}
+        className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"
+      />
+      
+      <div className="relative flex flex-col h-full gap-4" style={{ transform: "translateZ(20px)" }}>
+        <div className="flex items-start gap-4">
+          <div className="w-10 h-10 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center shrink-0 group-hover:border-brand-green/30 transition-colors">
+            <PlayCircle className="w-5 h-5 text-zinc-700 group-hover:text-brand-green transition-colors" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-bold text-white group-hover:text-brand-green transition-colors leading-tight line-clamp-1 mb-1">
+              {history.chosenIdea.title}
+            </h3>
+            <div className="flex items-center gap-2">
+              <span className="text-[8px] font-mono font-bold text-zinc-600 uppercase tracking-widest">
+                {new Date(history.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+              </span>
+              <div className="w-1 h-1 rounded-full bg-zinc-800" />
+              <span className="text-[8px] font-mono font-bold text-zinc-600 uppercase tracking-widest">
+                {history.settings.length}
+              </span>
+            </div>
+          </div>
+        </div>
+        
+        <div className="bg-zinc-950/30 border border-zinc-800/30 rounded-xl p-3">
+          <p className="text-zinc-500 text-[10px] line-clamp-2 leading-relaxed font-medium italic">
+            "{history.productionPackage.scenes?.[0]?.script_line}..."
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between pt-2">
+          <div className="flex items-center gap-1.5">
+            <div className="w-1 h-1 rounded-full bg-brand-green" />
+            <span className="text-[8px] font-bold text-zinc-500 uppercase tracking-widest">Ready</span>
+          </div>
+          <ArrowRight className="w-4 h-4 text-zinc-700 group-hover:text-brand-green group-hover:translate-x-1 transition-all" />
+        </div>
+      </div>
+    </motion.div>
+  );
+};
 
 export default function BriefView({
   settings,
@@ -186,53 +281,13 @@ export default function BriefView({
               {histories
                 .filter(h => h.chosenIdea.title.toLowerCase().includes(historySearch.toLowerCase()))
                 .slice(0, 3)
-                .map((history, idx) => (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.1 }}
-                    key={`${history.id}-${idx}`}
-                    onClick={() => onSelectHistory(history)}
-                    className="group relative bg-brand-card border border-zinc-800/40 p-5 rounded-[1.5rem] cursor-pointer transition-all hover:border-brand-green/30 hover:bg-zinc-900/40 overflow-hidden shadow-xl"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-r from-brand-green/0 via-brand-green/0 to-brand-green/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    
-                    <div className="relative flex flex-col h-full gap-4">
-                      <div className="flex items-start gap-4">
-                        <div className="w-10 h-10 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center shrink-0 group-hover:border-brand-green/30 transition-colors">
-                          <PlayCircle className="w-5 h-5 text-zinc-700 group-hover:text-brand-green transition-colors" />
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="font-bold text-white group-hover:text-brand-green transition-colors leading-tight line-clamp-1 mb-1">
-                            {history.chosenIdea.title}
-                          </h3>
-                          <div className="flex items-center gap-2">
-                            <span className="text-[8px] font-mono font-bold text-zinc-600 uppercase tracking-widest">
-                              {new Date(history.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                            </span>
-                            <div className="w-1 h-1 rounded-full bg-zinc-800" />
-                            <span className="text-[8px] font-mono font-bold text-zinc-600 uppercase tracking-widest">
-                              {history.settings.length}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <div className="bg-zinc-950/30 border border-zinc-800/30 rounded-xl p-3">
-                        <p className="text-zinc-500 text-[10px] line-clamp-2 leading-relaxed font-medium italic">
-                          "{history.productionPackage.scenes?.[0]?.script_line}..."
-                        </p>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-2">
-                        <div className="flex items-center gap-1.5">
-                          <div className="w-1 h-1 rounded-full bg-brand-green" />
-                          <span className="text-[8px] font-bold text-zinc-500 uppercase tracking-widest">Ready</span>
-                        </div>
-                        <ArrowRight className="w-4 h-4 text-zinc-700 group-hover:text-brand-green group-hover:translate-x-1 transition-all" />
-                      </div>
-                    </div>
-                  </motion.div>
+                .map((hist, idx) => (
+                  <HolographicCard 
+                    key={`${hist.id}-${idx}`}
+                    history={hist}
+                    index={idx}
+                    onClick={() => onSelectHistory(hist)}
+                  />
                 ))}
             </div>
           ) : (

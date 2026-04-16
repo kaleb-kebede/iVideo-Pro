@@ -227,6 +227,7 @@ export default function Home({ session }: HomeProps) {
         isSidebarOpen={isSidebarOpen}
         setIsSidebarOpen={setIsSidebarOpen}
         credits={credits}
+        isProcessing={step === 'ideating' || step === 'producing'}
       />
 
       {/* Main Content Area */}
