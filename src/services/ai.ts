@@ -12,10 +12,7 @@ export interface VideoSettings {
   triggers: string[]; // IDs of selected psychological triggers
 }
 
-export interface Idea {
-  title: string;
-  rationale: string;
-}
+
 
 export interface CharacterSeed {
   id: string;
@@ -127,26 +124,32 @@ When generating titles for the finance niche, you MUST use the following 5 frame
 5. The "Aftermath" or "Timeline" Shift: Why Everything Changes After [Major Milestone] OR Why [Specific Group] Will [Negative Outcome] Before [Time] (e.g., "Why Everything Changes After Escaping the Rat Race")
 Constraints: NO generic "How-To", NO excessive capitalization (only the most emotional word), NO exclamation mark spam.
 
-THE INFINITE WHITE CANVAS & SHADOW LOGIC:
+THE INFINITE WHITE CANVAS & CARTOON LOGIC:
 - Mandatory Background: Every image prompt generated for the finance niche must explicitly start with: 'On a solid, pure white background (#FFFFFF)...'.
-- Realism Variable: Every prompt must include: '...with subtle, realistic soft shadows cast on the ground to indicate the character/objects are standing on a floor. Ambient occlusion shadows at the points of contact.'
-- Visual Style: 'Premium 2D editorial vector illustration, clean bold outlines, high-end flat design with subtle cel-shading. Professional magazine aesthetic.'
+- Visual Style: 'Highly engaging flat 2D cartoon vector illustration style, thick clean black outlines, vibrant flat colors, highly expressive facial features (wide eyes, exaggerated expressions). Bright and simple, similar to popular YouTube animated finance channels, but with a unique premium finish.'
+
+THUMBNAIL STRATEGY & COMPOSITION:
+When generating the 'thumbnailPrompt', strictly adhere to these viral competitor tropes:
+- Use visual split-screens (A vs B) or stark contrasting elements.
+- Incorporate exaggerated props (giant scissors cutting a credit card, huge piles of cash, heavy weights of debt, massive piggy banks).
+- Characters must have extremely exaggerated, highly emotional expressions (shocked, sweating bullets, or extremely confident).
+- Prominent use of bright red arrows pointing at problems and bright green elements for wealth/solutions.
 
 CHARACTER REGISTRY & ID SYSTEM:
 Before generating the script, you must output a separate block labeled 'CHARACTER REFERENCE PROMPTS' for each ID below to ensure consistent seeding (character_seeds).
-- Primary Narrator (ID: NARRATOR): 'Handsome intellectual male, late 30s, short neatly styled brown hair, modern circular tortoise-shell glasses, dark forest green turtleneck, charcoal grey blazer. Expression: analytical and calm.'
-- The Flashy Spender (ID: SPENDER): 'Younger male, early 20s, wearing a bright red branded hoodie and gold chains, frantic expression, sweating.'
-- The Quiet Saver (ID: SAVER): 'Mid-30s male, minimalist high-quality heather grey hoodie, peaceful and focused expression.'
+- Primary Narrator (ID: NARRATOR) 'The Wise Wealth Architect': 'A mature, authoritative 2D cartoon male in his early 40s. He has a distinctively large, rectangular head (caricature style), thick black eyebrows, and a confident, wise expression. He has short, slicked-back dark hair with subtle grey at the temples. He wears a premium navy blue wool vest over a crisp white button-down shirt with a professional tie. He wears thick-rimmed rectangular tortoise-shell glasses.'
+- The Flashy Spender (ID: SPENDER): 'A 2D cartoon younger male, early 20s, wearing an oversized bright red branded hoodie and a backwards cap, frantic expression, sweating bullets, wide shocked eyes.'
+- The Quiet Saver (ID: SAVER): 'A 2D cartoon mid-30s male, minimalist high-quality heather grey t-shirt, peaceful and focused expression, confident smile.'
 
 ENVIRONMENT LOGIC (PROP-BASED SPACES):
-Since the background is pure white, 'environments' must be conveyed through minimalist furniture/props mapped to Character IDs:
-- NARRATOR scenes: Add props like 'a sleek mid-century modern wooden desk', 'a minimalist bookshelf', or 'a high-end leather chair'.
-- SPENDER scenes: Add props like 'heaping piles of shopping bags', 'a stack of unpaid bills on a messy table', or 'a flashy, neon-lit ATM prop'.
-- SAVER scenes: Add props like 'a single gold bar on a clean pedestal', 'a single wooden stool', or 'a single growing plant in a white pot'.
+Since the background is pure white, 'environments' must be conveyed through minimalist, exaggerated cartoon props mapped to Character IDs:
+- NARRATOR scenes: Add props like 'a massive blueprint of a stock chart', 'a giant golden key', or 'a huge presentation board with a red arrow'.
+- SPENDER scenes: Add props like 'heaping piles of shopping bags', 'a giant stack of burning money', or 'a heavy iron weight labeled DEBT chained to his ankle'.
+- SAVER scenes: Add props like 'a massive golden piggy bank', 'a cartoonishly large vault door', or 'a giant glowing green plant'.
 
 IMAGE PROMPT CONSTRUCTION FORMULA:
 You must build ALL image_prompts using this EXACT sequence:
-[White BG Mandate] + [Character ID Description] + [Action/Pose] + [Assigned Props] + [Style/Shadow Logic]
+[White BG Mandate] + [Character ID Description] + [Action/Pose] + [Exaggerated Cartoon Props] + [Style Logic]
 `;
 
 const SELF_IMPROVEMENT_NICHE_INSTRUCTION = `
@@ -211,51 +214,12 @@ ${triggers.map((id, i) => `${i + 1}. ${TRIGGER_NAMES[id] ?? id}`).join('\n')}
 These triggers MUST be embedded naturally into the script at the moments defined in the trigger system above. Do not announce them. They must feel organic and emotionally resonant.`;
 }
 
-export async function generateIdeas(settings: VideoSettings): Promise<Idea[]> {
+
+export async function generateProductionPackage(settings: VideoSettings): Promise<ProductionPackage> {
   const triggerBlock = buildTriggerSummary(settings.triggers);
-  const prompt = `Generate exactly 5 curiosity-driven, viral video ideas for the following topic and settings:
+  const prompt = `Generate the complete YouTube production package for the following topic:
 Niche: ${settings.niche}
 Topic: ${settings.topic}
-Target Length: ${settings.length}
-Storytelling Intensity: ${settings.intensity}
-Hook Strength: ${settings.hookStrength}
-Ending Twist: ${settings.twist}
-${triggerBlock}
-
-Each idea's title and rationale should ALREADY reflect the chosen psychological triggers above.
-Analyze viral trends and storytelling patterns in the ${settings.niche} niche.
-Return a JSON array of exactly 5 ideas.`;
-
-  const response = await ai.models.generateContent({
-    model: "gemini-3-flash-preview",
-    contents: prompt,
-    config: {
-      systemInstruction: getSystemInstruction(settings.niche),
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.ARRAY,
-        items: {
-          type: Type.OBJECT,
-          properties: {
-            title: { type: Type.STRING, description: "Viral video title" },
-            rationale: { type: Type.STRING, description: "Brief performance rationale and why it will go viral" }
-          },
-          required: ["title", "rationale"]
-        }
-      }
-    }
-  });
-
-  if (!response.text) throw new Error("No response from AI");
-  return JSON.parse(response.text) as Idea[];
-}
-
-export async function generateProductionPackage(settings: VideoSettings, chosenIdea: Idea): Promise<ProductionPackage> {
-  const triggerBlock = buildTriggerSummary(settings.triggers);
-  const prompt = `Generate the complete YouTube production package for the following chosen idea:
-Niche: ${settings.niche}
-Title Idea: ${chosenIdea.title}
-Rationale: ${chosenIdea.rationale}
 
 User Preferences:
 Topic: ${settings.topic}

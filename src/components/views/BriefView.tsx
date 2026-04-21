@@ -10,7 +10,7 @@ import TriggerSelector, { PSYCH_TRIGGERS } from '../TriggerSelector';
 export interface BriefViewProps {
   settings: VideoSettings;
   setSettings: (settings: VideoSettings | ((prev: VideoSettings) => VideoSettings)) => void;
-  handleGenerateIdeas: (e?: React.FormEvent) => void;
+  handleGenerateProduction: (e?: React.FormEvent) => void;
   handleDeepResearch: () => void;
   isResearching: boolean;
   showResearchModal: boolean;
@@ -83,7 +83,7 @@ const HolographicCard = ({ history, index, onClick }: { history: VideoHistory, i
           </div>
           <div className="flex-1">
             <h3 className="font-bold text-white group-hover:text-brand-green transition-colors leading-tight line-clamp-1 mb-1">
-              {history.chosenIdea.title}
+              {history.productionPackage?.titles?.[0] || history.topic}
             </h3>
             <div className="flex items-center gap-2">
               <span className="text-[8px] font-mono font-bold text-zinc-600 uppercase tracking-widest">
@@ -118,7 +118,7 @@ const HolographicCard = ({ history, index, onClick }: { history: VideoHistory, i
 export default function BriefView({
   settings,
   setSettings,
-  handleGenerateIdeas,
+  handleGenerateProduction,
   handleDeepResearch,
   isResearching,
   showResearchModal,
@@ -179,7 +179,7 @@ export default function BriefView({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
-                    if (settings.topic) handleGenerateIdeas();
+                    if (settings.topic) handleGenerateProduction();
                   }
                 }}
               />
@@ -243,11 +243,11 @@ export default function BriefView({
               
               <div className="flex items-center gap-4">
                 <button 
-                  onClick={handleGenerateIdeas}
+                  onClick={handleGenerateProduction}
                   disabled={!settings.topic}
                   className="w-full sm:w-10 h-10 bg-brand-green hover:bg-brand-green/90 text-black rounded-xl flex items-center justify-center transition-all shadow-lg shadow-brand-green/20 disabled:opacity-10 disabled:grayscale disabled:cursor-not-allowed group/btn"
                 >
-                  <span className="sm:hidden mr-2 font-bold uppercase tracking-widest text-[10px]">Generate Ideas</span>
+                  <span className="sm:hidden mr-2 font-bold uppercase tracking-widest text-[10px]">Start Production</span>
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
                 </button>
               </div>
@@ -279,7 +279,7 @@ export default function BriefView({
           {histories.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {histories
-                .filter(h => h.chosenIdea.title.toLowerCase().includes(historySearch.toLowerCase()))
+                .filter(h => h.topic.toLowerCase().includes(historySearch.toLowerCase()) || h.productionPackage?.titles?.[0]?.toLowerCase().includes(historySearch.toLowerCase()))
                 .slice(0, 3)
                 .map((hist, idx) => (
                   <HolographicCard 

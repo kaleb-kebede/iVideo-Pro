@@ -1,11 +1,10 @@
-import { VideoSettings, Idea, ProductionPackage } from '../services/ai';
+import { VideoSettings, ProductionPackage } from '../services/ai';
 
 export interface VideoHistory {
   id: string;
   userId: string;
   topic: string;
   settings: VideoSettings;
-  chosenIdea: Idea;
   productionPackage: ProductionPackage;
   createdAt: string;
 }

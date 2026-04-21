@@ -52,7 +52,7 @@ export default function HistoryView({ userId, onSelectHistory }: HistoryViewProp
 
   const filteredAndSortedHistories = histories
     .filter(h => {
-      const matchesSearch = h.chosenIdea.title.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesSearch = (h.productionPackage?.titles?.[0] || h.topic).toLowerCase().includes(searchQuery.toLowerCase());
       const matchesNiche = nicheFilter === 'all' || (h.settings.niche || 'self-improvement') === nicheFilter;
       
       let matchesLength = true;
@@ -68,7 +68,7 @@ export default function HistoryView({ userId, onSelectHistory }: HistoryViewProp
         case 'oldest':
           return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
         case 'title':
-          return a.chosenIdea.title.localeCompare(b.chosenIdea.title);
+          return (a.productionPackage?.titles?.[0] || a.topic).localeCompare(b.productionPackage?.titles?.[0] || b.topic);
         case 'scenes':
           return (b.productionPackage.scenes?.length || 0) - (a.productionPackage.scenes?.length || 0);
         default:
@@ -312,11 +312,11 @@ export default function HistoryView({ userId, onSelectHistory }: HistoryViewProp
                         "font-bold text-white group-hover:text-brand-green transition-colors leading-tight tracking-tight mb-1",
                         viewMode === 'list' ? "text-base md:text-xl" : "text-sm md:text-base line-clamp-1"
                       )}>
-                        {history.chosenIdea.title}
+                        {history.productionPackage?.titles?.[0] || history.topic}
                       </h3>
                       {viewMode === 'list' && (
                         <p className="text-zinc-500 text-[10px] md:text-xs line-clamp-1 max-w-2xl font-medium italic">
-                          {history.chosenIdea.rationale}
+                          {history.productionPackage?.title_rationale || history.topic}
                         </p>
                       )}
                     </div>

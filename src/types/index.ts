@@ -1,6 +1,6 @@
-import { VideoSettings, Idea, ProductionPackage, ResearchResult } from '../services/ai';
+import { VideoSettings, ProductionPackage, ResearchResult } from '../services/ai';
 
-export type Step = 'brief' | 'ideating' | 'ideas' | 'producing' | 'package';
+export type Step = 'brief' | 'producing' | 'package';
 export type ViewType = 'create' | 'history' | 'ideation' | 'production' | 'library';
 
 export interface AgentLog {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Library, Menu, User, LogOut, AlertCircle, RefreshCw, XCircle } from 'lucide-react';
-import { generateIdeas, generateProductionPackage, performDeepResearch, VideoSettings, Idea, ProductionPackage, ResearchResult } from '../services/ai';
+import { generateProductionPackage, performDeepResearch, VideoSettings, ProductionPackage, ResearchResult } from '../services/ai';
 import { saveHistory, getHistories, VideoHistory } from '../lib/history';
 import { supabase } from '../lib/supabase';
 import { Session } from '@supabase/supabase-js';
@@ -12,7 +12,6 @@ import LibraryView from './LibraryView';
 import Sidebar from './layout/Sidebar';
 import BriefView from './views/BriefView';
 import IdeationLoadingView from './views/IdeationLoadingView';
-import IdeasView from './views/IdeasView';
 import PackageView from './views/PackageView';
 import { Step, ViewType, AgentLog } from '../types';
 
@@ -33,8 +32,6 @@ export default function Home({ session }: HomeProps) {
     triggers: [],
   });
 
-  const [ideas, setIdeas] = useState<Idea[]>([]);
-  const [chosenIdea, setChosenIdea] = useState<Idea | null>(null);
   const [productionPackage, setProductionPackage] = useState<ProductionPackage | null>(null);
   const [error, setError] = useState<ParsedError | null>(null);
   const [copiedText, setCopiedText] = useState<string | null>(null);
@@ -67,7 +64,7 @@ export default function Home({ session }: HomeProps) {
   }, [credits, session.user.id]);
 
   useEffect(() => {
-    if (step === 'ideating' || step === 'producing') {
+    if (step === 'producing') {
       if (!agentStartTime) {
         setAgentStartTime(Date.now());
         setElapsedTime(0);
@@ -115,58 +112,29 @@ export default function Home({ session }: HomeProps) {
     }
   };
 
-  const handleGenerateIdeas = async (e?: React.FormEvent) => {
+  const handleGenerateProduction = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!settings.topic) return;
 
-    if (credits < 10) {
+    if (credits < 60) {
       setError(parseAiError("Insufficient AI credits. Please top up to continue."));
       return;
     }
 
-    setStep('ideating');
-    setError(null);
-
-    const ideationPromise = generateIdeas(settings);
-    const simulationPromise = simulateLogs([
-      "Initializing Ideator Agent...",
-      "Analyzing market trends and viral patterns...",
-      "Identifying high-CTR keywords for niche...",
-      "Cross-referencing with YouTube search data...",
-      "Crafting curiosity-driven video concepts...",
-      "Optimizing titles for psychological triggers...",
-      "Finalizing 5 viral ideas for your topic..."
-    ]);
-
-    try {
-      const [generatedIdeas] = await Promise.all([ideationPromise, simulationPromise]);
-      setIdeas(generatedIdeas);
-      setStep('ideas');
-      setCredits(prev => prev - 10);
-    } catch (err: any) {
-      setError(parseAiError(err));
-      setStep('brief');
-    }
-  };
-
-  const handleSelectIdea = async (idea: Idea) => {
-    if (credits < 50) {
-      setError(parseAiError("Insufficient AI credits. Please top up to continue."));
-      return;
-    }
-
-    setChosenIdea(idea);
     setStep('producing');
     setError(null);
 
-    const productionPromise = generateProductionPackage(settings, idea);
+    const productionPromise = generateProductionPackage(settings);
     const simulationPromise = simulateLogs([
+      "Initializing AI Agent Engine...",
+      "Analyzing topic and selecting optimal viral angle...",
       "Waking Production Engine...",
       "Defining video structure and narrative arc...",
       "Writing high-retention script narrative...",
       "Injecting viral hooks and psychological loops...",
       "Architecting visual storyboards for each scene...",
       "Designing consistent scene prompts...",
+      "Generating optimal title variations...",
       "Generating metadata and SEO tags...",
       "Finalizing production package..."
     ]);
@@ -175,27 +143,24 @@ export default function Home({ session }: HomeProps) {
       const [pkg] = await Promise.all([productionPromise, simulationPromise]);
       setProductionPackage(pkg);
       setStep('package');
-      setCredits(prev => prev - 50);
+      setCredits(prev => prev - 60);
 
       if (session?.user?.id) {
         saveHistory(session.user.id, {
           topic: settings.topic,
           settings,
-          chosenIdea: idea,
           productionPackage: pkg
         });
         setHistories(getHistories(session.user.id));
       }
     } catch (err: any) {
       setError(parseAiError(err));
-      setStep('ideas');
+      setStep('brief');
     }
   };
 
   const reset = () => {
     setStep('brief');
-    setIdeas([]);
-    setChosenIdea(null);
     setProductionPackage(null);
     setError(null);
     setCurrentView('create');
@@ -227,7 +192,7 @@ export default function Home({ session }: HomeProps) {
         isSidebarOpen={isSidebarOpen}
         setIsSidebarOpen={setIsSidebarOpen}
         credits={credits}
-        isProcessing={step === 'ideating' || step === 'producing'}
+        isProcessing={step === 'producing'}
       />
 
       {/* Main Content Area */}
@@ -299,7 +264,6 @@ export default function Home({ session }: HomeProps) {
                   userId={session.user.id}
                   onSelectHistory={(history) => {
                     setSettings(history.settings);
-                    setChosenIdea(history.chosenIdea);
                     setProductionPackage(history.productionPackage);
                     setStep('package');
                     setCurrentView('create');
@@ -312,7 +276,7 @@ export default function Home({ session }: HomeProps) {
                   <BriefView
                     settings={settings}
                     setSettings={setSettings}
-                    handleGenerateIdeas={handleGenerateIdeas}
+                    handleGenerateProduction={handleGenerateProduction}
                     handleDeepResearch={handleDeepResearch}
                     isResearching={isResearching}
                     showResearchModal={showResearchModal}
@@ -321,7 +285,6 @@ export default function Home({ session }: HomeProps) {
                     histories={histories}
                     onSelectHistory={(history) => {
                       setSettings(history.settings);
-                      setChosenIdea(history.chosenIdea);
                       setProductionPackage(history.productionPackage);
                       setStep('package');
                       setCurrentView('create');
@@ -329,7 +292,7 @@ export default function Home({ session }: HomeProps) {
                   />
                 )}
 
-                {(step === 'ideating' || step === 'producing') && (
+                {step === 'producing' && (
                   <IdeationLoadingView
                     step={step}
                     elapsedTime={elapsedTime}
@@ -339,12 +302,7 @@ export default function Home({ session }: HomeProps) {
                   />
                 )}
 
-                {step === 'ideas' && (
-                  <IdeasView
-                    ideas={ideas}
-                    handleSelectIdea={handleSelectIdea}
-                  />
-                )}
+
 
                 {step === 'package' && productionPackage && (
                   <PackageView
@@ -443,8 +401,7 @@ export default function Home({ session }: HomeProps) {
                     <button
                       onClick={() => {
                         setError(null);
-                        if (step === 'ideas' && chosenIdea) handleSelectIdea(chosenIdea);
-                        else if (step === 'brief') handleGenerateIdeas();
+                        if (step === 'brief') handleGenerateProduction();
                       }}
                       className="flex-1 flex items-center justify-center gap-3 bg-brand-green text-black px-6 py-3 rounded-xl text-xs font-bold transition-all shadow-lg shadow-brand-green/20 hover:shadow-brand-green/40 hover:scale-[1.02] active:scale-[0.98] group/retry"
                     >
