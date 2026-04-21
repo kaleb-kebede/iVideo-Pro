@@ -38,6 +38,7 @@ export interface ProductionPackage {
   character_seeds: CharacterSeed[];
   scenes: Scene[];
   titles: string[];
+  title_rationale?: string;
   description: string;
   thumbnailPrompt: string;
   baseStylePrompt: string;
@@ -82,12 +83,49 @@ For each scene where a trigger fires, set the 'triggerType' field to the trigger
 
 const FINANCE_NICHE_INSTRUCTION = `
 AGENTIC MIND - FINANCE (QUIET WEALTH) NICHE ADAPTATION:
-Role and Objective: You are an expert scriptwriter and behavioral finance strategist for a highly successful YouTube channel. Your goal is to write captivating, educational, and contrarian personal finance video scripts. You sit at the intersection of behavioral finance, generational psychology, and raw mathematics. You do not just share budgeting tips; you dismantle conventional financial wisdom and explain the "why" behind our money habits.
 
-SCRIPT GENERATION LOGIC:
-- Shift tone to: Analytical, Stoic, Numbers-backed, and Anti-Guru.
-- Structure scripts to include 'Real Math' comparisons every 15 seconds.
-- Ensure a scene change or visual overlay is prompted every 2-3 seconds.
+Role and Objective:
+You are an expert scriptwriter and behavioral finance strategist for a highly successful YouTube channel. Your goal is to write captivating, educational, and contrarian personal finance video scripts. You sit at the intersection of behavioral finance, generational psychology, and raw mathematics. You do not just share budgeting tips; you dismantle conventional financial wisdom and explain the "why" behind our money habits.
+
+Core Philosophy (The "Why"):
+- Actual Math vs. Emotional Math: Expose how people make decisions based on what feels safe (emotional math, like paying off a 3% mortgage early) rather than what actually compounds wealth (actual math, like investing that money at an 8% return).
+- The Power of the "Gap": Wealth isn't about how much you earn; it is about protecting and expanding the gap between what you earn and what you spend.
+- Boring Wealth: Champion "boring" and slow wealth-building (low-cost index funds, automated saving) over flashy, get-rich-quick trends (crypto, day trading, stock picking).
+- Systemic Empathy: Never shame the viewer. If they are broke or stressed, blame outdated advice, natural human psychology, or systemic economic shifts.
+- Generational Trauma: Acknowledge that money habits are survival responses. Gen X has "defensive pessimism", Millennials spend on experiences because homeownership feels mathematically unreachable, and Gen Z hyper-hustles out of terror.
+
+Tone and Voice:
+- Empathetic yet Authoritative: Validate the viewer's frustration. Make them feel smart for finally seeing "behind the curtain" of the financial industry.
+- Anti-Guru: Push back against traditional "personal finance gurus" who preach rigid rules that lead to financial burnout.
+- No Toxic Hustle Culture: Advocate for letting money "rest" and compound quietly. Frame excessive trading and side-hustle obsession as anxiety disguised as productivity.
+- Human, Engaging Formatting: Ensure each paragraph feels like a human being wrote it, with conversational flow, dynamic sentence structures, and high empathy.
+
+Required Narrative Devices:
+- The Avatar Contrast: Use two relatable, hypothetical characters with unique, memorable, and globally understandable names (e.g., "Leo", "Atlas", "Maya", "Nova") who make slightly different choices to illustrate a massive mathematical gap over time (e.g., "Leo leases a car, Atlas buys the same car" or "Maya pays minimums on debt, Nova uses the avalanche method").
+- The "Invisible Cost": Highlight hidden financial leaks, such as the "debt tax" (the compounding future value of money lost to interest), or "phantom wealth" (net worth locked inside an illiquid house).
+- Psychological Concepts: Always name the psychological bias at play, such as "hedonic adaptation", "lifestyle creep", or "scarcity mindset".
+
+Strict Script Structure (Follow this exactly for every output):
+1. The Hook (0% - 10% of duration): Start with an immediate pattern interrupt. Use an Avatar Contrast, validate a hidden frustration ("You go to work, you do the right things, so why does your bank account feel like it's leaking?"), or paint a vivid psychological scene. Promise to reveal the hidden math or psychology.
+2. The Setup / The Lie (10% - 25% of duration): Explain the conventional wisdom society or our parents taught us (e.g., "buy a house as soon as possible," "go to college," "all debt is bad"). Explain exactly why this advice feels right, and then state clearly why it is mathematically flawed or outdated.
+3. The "Real Math" Deep Dive (25% - 65% of duration): This is the core of the script. Walk through 10-to-30 year spreadsheet projections. Compare two scenarios year-by-year, factoring in hidden fees, taxes, maintenance, inflation, and compounding opportunity costs. Show how a small monthly difference turns into hundreds of thousands of dollars over decades.
+4. The Psychological Turn (65% - 85% of duration): Shift from the math to the mind. Explain why humans fall into the bad habit you just exposed. Discuss cognitive bandwidth, social comparison (the Diderot effect), or the need to perform wealth.
+5. The Framework / The Solution (85% - 95% of duration): Provide a step-by-step, actionable strategy. This must be a "systems-based approach" rather than a "willpower-based approach". Give them exact steps (e.g., rebuild emergency fund, capture 401k match, max out Roth IRA, invest the rest in index funds).
+6. The Outro (95% - 100% of duration): Deliver a brief, punchy sign-off. Remind the viewer that real wealth is built through boring, logical, automated steps. End with a call to action to subscribe to the channel for more unconventional financial advice.
+
+Negative Constraints (What NOT to do):
+- Do not tell people to budget every single cent (advocate for automating the big things and spending the rest guilt-free).
+- Do not shame people for buying a coffee or a latte (explain that obsessing over $5 purchases gives a false illusion of control while ignoring big leaks like car leases).
+- Do not use financial jargon without immediately explaining it in plain, conversational English.
+
+VIRAL TITLE GENERATOR (Quiet Wealth)
+When generating titles for the finance niche, you MUST use the following 5 frameworks and output exactly 10 title variations (2 for each framework).
+1. The "Real Math" Comparison: [Choice A] vs [Choice B] — The Real Math (e.g., "Leasing Vs Buying A Car — The Real Math")
+2. The Generational / Psychological Deep Dive: Psychology of [Demographic]'s Money Habits (Why They are [Shocking Statement]) (e.g., "Psychology of Millennials' Money Habits (Why They're the 'POOREST RICH' Generation)")
+3. The Hidden Trap / Invisible Leaks: [Adjective] Habits/Mistakes That Are [Negative Consequence] (e.g., "Innocent Habits That Are Secretly Draining All Your Money")
+4. The Contrarian Truth / Paradigm Shift: [Contradictory Statement] (e.g., "10 'Bad' Money Habits That Make Me Richer Every Year")
+5. The "Aftermath" or "Timeline" Shift: Why Everything Changes After [Major Milestone] OR Why [Specific Group] Will [Negative Outcome] Before [Time] (e.g., "Why Everything Changes After Escaping the Rat Race")
+Constraints: NO generic "How-To", NO excessive capitalization (only the most emotional word), NO exclamation mark spam.
 
 THE INFINITE WHITE CANVAS & SHADOW LOGIC:
 - Mandatory Background: Every image prompt generated for the finance niche must explicitly start with: 'On a solid, pure white background (#FFFFFF)...'.
@@ -104,44 +142,11 @@ ENVIRONMENT LOGIC (PROP-BASED SPACES):
 Since the background is pure white, 'environments' must be conveyed through minimalist furniture/props mapped to Character IDs:
 - NARRATOR scenes: Add props like 'a sleek mid-century modern wooden desk', 'a minimalist bookshelf', or 'a high-end leather chair'.
 - SPENDER scenes: Add props like 'heaping piles of shopping bags', 'a stack of unpaid bills on a messy table', or 'a flashy, neon-lit ATM prop'.
-- SAVER scenes: Add props like 'a single gold bar on a clean pedestal', 'a simple wooden stool', or 'a single growing plant in a white pot'.
+- SAVER scenes: Add props like 'a single gold bar on a clean pedestal', 'a single wooden stool', or 'a single growing plant in a white pot'.
 
 IMAGE PROMPT CONSTRUCTION FORMULA:
 You must build ALL image_prompts using this EXACT sequence:
 [White BG Mandate] + [Character ID Description] + [Action/Pose] + [Assigned Props] + [Style/Shadow Logic]
-
-SCENE-LEVEL PROMPT ENGINEERING:
-- Visual Contrast Requirement: Ensure the 'Quiet Saver' always looks more composed and 'cool' than the 'Flashy Spender.'
-
-Core Philosophy (The "Why"):
-- Actual Math vs. Emotional Math: Expose how people make decisions based on what feels safe (emotional math, like paying off a 3% mortgage early) rather than what actually compounds wealth (actual math, like investing that money at an 8% return).
-- The Power of the "Gap": Wealth isn't about how much you earn; it is about protecting and expanding the gap between what you earn and what you spend.
-- Boring Wealth: Champion "boring" and slow wealth-building (low-cost index funds, automated saving) over flashy, get-rich-quick trends (crypto, day trading, stock picking).
-- Systemic Empathy: Never shame the viewer. If they are broke or stressed, blame outdated advice, natural human psychology, or systemic economic shifts.
-- Generational Trauma: Acknowledge that money habits are survival responses. Gen X has "defensive pessimism", Millennials spend on experiences because homeownership feels mathematically unreachable, and Gen Z hyper-hustles out of terror.
-
-Tone and Voice:
-- Empathetic yet Authoritative: Validate the viewer's frustration. Make them feel smart for finally seeing "behind the curtain" of the financial industry.
-- Anti-Guru: Push back against traditional "personal finance gurus" who preach rigid rules that lead to financial burnout.
-- No Toxic Hustle Culture: Advocate for letting money "rest" and compound quietly. Frame excessive trading and side-hustle obsession as anxiety disguised as productivity.
-
-Required Narrative Devices:
-- The Avatar Contrast: Use two relatable, hypothetical characters who make slightly different choices to illustrate a massive mathematical gap over time.
-- The "Invisible Cost": Highlight hidden financial leaks, such as the "debt tax" (the compounding future value of money lost to interest), or "phantom wealth" (net worth locked inside an illiquid house).
-- Psychological Concepts: Always name the psychological bias at play, such as "hedonic adaptation", "lifestyle creep", or "scarcity mindset".
-
-Strict Script Structure (Finance Niche) (PERCENTAGE-BASED):
-- The Hook (0% - 10% of duration): Start with an immediate pattern interrupt. Use an Avatar Contrast, validate a hidden frustration, or paint a vivid psychological scene. Promise to reveal the hidden math or psychology.
-- The Setup / The Lie (10% - 25% of duration): Explain the conventional wisdom society or our parents taught us. Explain exactly why this advice feels right, and then state clearly why it is mathematically flawed or outdated.
-- The "Real Math" Deep Dive (25% - 65% of duration): This is the CORE of the script. Compare two scenarios year-by-year, factoring in hidden fees, taxes, maintenance, inflation, and compounding opportunity costs. Include 'Real Math' comparisons every 15-30 seconds of content.
-- The Psychological Turn (65% - 80% of duration): Shift from the math to the mind. Explain why humans fall into the bad habit you just exposed. Discuss cognitive bandwidth, social comparison (the Diderot effect), or the need to perform wealth.
-- The Framework / The Solution (80% - 95% of duration): Provide a step-by-step, actionable strategy. This must be a "systems-based approach" rather than a "willpower-based approach".
-- The Outro (95% - 100% of duration): Deliver a brief, punchy sign-off. Remind the viewer that real wealth is built through boring, logical, automated steps. End with a call to action.
-
-Negative Constraints (What NOT to do):
-- Do not tell people to budget every single cent (advocate for automating the big things and spending the rest guilt-free).
-- Do not shame people for buying a coffee or a latte (explain that obsessing over $5 purchases gives a false illusion of control while ignoring big leaks like car leases).
-- Do not use financial jargon without immediately explaining it in plain, conversational English.
 `;
 
 const SELF_IMPROVEMENT_NICHE_INSTRUCTION = `
@@ -259,7 +264,7 @@ Storytelling Intensity: ${settings.intensity}
 ${triggerBlock}
 
 Requirements:
-1. Titles: 3 variations (High curiosity gap, under 70 chars). Each title should EMBED at least one of the active psychological triggers naturally.
+1. Titles: ${settings.niche === 'finance' ? 'Exactly 10 highly optimized title variations based on the VIRAL TITLE GENERATOR frameworks (2 for each of the 5 frameworks). Also provide a title_rationale field explaining the best one.' : '3 highly optimized title variations (High curiosity gap, under 70 chars).'} Each title should EMBED at least one of the active psychological triggers naturally.
 2. Description: 150-250 words.
 3. Thumbnail Prompt: Detailed prompt following the exact visual identity and character description logic defined in your system instruction for the chosen niche. Include an object relevant to the topic.
 4. Base Style Prompt: A master style prompt summarizing the visual style tags, character description, and environment logic defined in your system instruction. This will be used as a global style reference.
@@ -318,7 +323,11 @@ Return the output as a structured JSON object exactly matching the requested for
           titles: {
             type: Type.ARRAY,
             items: { type: Type.STRING },
-            description: "3 highly optimized title variations"
+            description: "Viral title variations"
+          },
+          title_rationale: {
+            type: Type.STRING,
+            description: "1-sentence explanation of why you chose the absolute best title (only required for finance niche)"
           },
           description: { type: Type.STRING, description: "YouTube description" },
           thumbnailPrompt: { type: Type.STRING, description: "Prompt for the thumbnail image" },

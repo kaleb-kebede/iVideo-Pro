@@ -55,6 +55,12 @@ export default function PackageView({
                   </div>
                 ))}
               </div>
+              {productionPackage.title_rationale && (
+                <div className="mt-4 p-4 bg-brand-green/5 border border-brand-green/20 rounded-xl">
+                  <h4 className="text-[9px] font-bold text-brand-green uppercase tracking-widest mb-2">Why this works</h4>
+                  <p className="text-xs text-zinc-300 font-medium leading-relaxed">{productionPackage.title_rationale}</p>
+                </div>
+              )}
             </div>
 
             {/* ── YouTube Description ── */}
