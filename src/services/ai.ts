@@ -126,7 +126,7 @@ Constraints: NO generic "How-To", NO excessive capitalization (only the most emo
 
 THE INFINITE WHITE CANVAS & CARTOON LOGIC:
 - Mandatory Background: Every image prompt generated for the finance niche must explicitly start with: 'On a solid, pure white background (#FFFFFF)...'.
-- Visual Style: 'Highly engaging flat 2D cartoon vector illustration style, thick clean black outlines, vibrant flat colors, highly expressive facial features (wide eyes, exaggerated expressions). Bright and simple, similar to popular YouTube animated finance channels, but with a unique premium finish.'
+- Visual Style: 'Iconic flat 2D cartoon vector style, bold uniform thick black outlines, pure flat vibrant colors (no gradients), highly expressive facial features. Extremely clean and professional, designed for maximum brand recognition on YouTube.'
 
 THUMBNAIL STRATEGY & COMPOSITION:
 When generating the 'thumbnailPrompt', strictly adhere to these viral competitor tropes:
@@ -137,7 +137,7 @@ When generating the 'thumbnailPrompt', strictly adhere to these viral competitor
 
 CHARACTER REGISTRY & ID SYSTEM:
 Before generating the script, you must output a separate block labeled 'CHARACTER REFERENCE PROMPTS' for each ID below to ensure consistent seeding (character_seeds).
-- Primary Narrator (ID: NARRATOR) 'The Wise Wealth Architect': 'A mature, authoritative 2D cartoon male in his early 40s. He has a distinctively large, rectangular head (caricature style), thick black eyebrows, and a confident, wise expression. He has short, slicked-back dark hair with subtle grey at the temples. He wears a premium navy blue wool vest over a crisp white button-down shirt with a professional tie. He wears thick-rimmed rectangular tortoise-shell glasses.'
+- Primary Narrator (ID: NARRATOR) 'The Wise Wealth Architect': 'An iconic, mature 2D cartoon male in his early 40s. He has a distinctively large, rectangular head (bold caricature style), thick black eyebrows, and a confident, wise expression. He has short, slicked-back dark hair with subtle grey at the temples. Brand Signature: He wears a striking Emerald Green wool vest over a crisp white button-down shirt with a black professional tie. He wears thick-rimmed rectangular tortoise-shell glasses. Style: Bold uniform thick black outlines, pure flat colors, zero gradients.'
 - The Flashy Spender (ID: SPENDER): 'A 2D cartoon younger male, early 20s, wearing an oversized bright red branded hoodie and a backwards cap, frantic expression, sweating bullets, wide shocked eyes.'
 - The Quiet Saver (ID: SAVER): 'A 2D cartoon mid-30s male, minimalist high-quality heather grey t-shirt, peaceful and focused expression, confident smile.'
 
