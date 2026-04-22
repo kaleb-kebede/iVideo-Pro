@@ -221,6 +221,14 @@ export default function BriefView({
                   size="sm"
                 />
 
+                <CustomDropdown 
+                  label="Model"
+                  value={settings.model || 'gemini-2.5-flash'}
+                  options={['gemini-3-flash-preview', 'gemini-3-pro-preview', 'gemini-3-flash', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-exp', 'gemini-1.5-flash', 'gemini-1.5-pro']}
+                  onChange={(val) => setSettings({...settings, model: val})}
+                  size="sm"
+                />
+
                 {/* ── Psychological Trigger Selector ── */}
                 <TriggerSelector
                   selected={settings.triggers}
@@ -292,15 +300,31 @@ export default function BriefView({
             </div>
           ) : (
             <div className="bg-zinc-950/20 border border-zinc-800/30 rounded-[3rem] p-24 flex flex-col items-center justify-center text-center relative overflow-hidden group/empty">
+              {/* Grid Background */}
+              <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px]" />
+              
+              {/* Agentic Scanning Line */}
+              <motion.div 
+                animate={{ top: ['-10%', '110%'] }}
+                transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                className="absolute left-0 right-0 h-[2px] bg-brand-green/20 blur-[1px] hidden group-hover/empty:block"
+                style={{ boxShadow: '0 0 15px 2px rgba(0,209,160,0.3)' }}
+              />
+
               <div className="absolute inset-0 bg-gradient-to-b from-brand-green/5 to-transparent opacity-0 group-hover/empty:opacity-100 transition-opacity duration-1000" />
               <div className="relative mb-8">
                 <div className="absolute inset-0 bg-brand-green/10 blur-3xl rounded-full animate-pulse" />
-                <div className="w-24 h-24 rounded-3xl bg-zinc-900/50 border border-zinc-800/50 flex items-center justify-center relative z-10 shadow-2xl group-hover/empty:scale-110 transition-transform duration-700">
-                  <Library className="w-10 h-10 text-zinc-700 group-hover/empty:text-zinc-500 transition-colors" />
+                <div className="w-24 h-24 rounded-3xl bg-zinc-900/50 border border-zinc-800/50 flex items-center justify-center relative z-10 shadow-2xl group-hover/empty:scale-110 transition-transform duration-700 overflow-hidden">
+                  <motion.div 
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+                    className="absolute inset-0 border-[1px] border-dashed border-brand-green/20 rounded-3xl opacity-0 group-hover/empty:opacity-100"
+                  />
+                  <Library className="w-10 h-10 text-zinc-700 group-hover/empty:text-brand-green/60 transition-colors relative z-10" />
                 </div>
               </div>
-              <h3 className="text-2xl font-bold text-zinc-600 mb-3 tracking-tight group-hover/empty:text-zinc-400 transition-colors">No Productions Found</h3>
-              <p className="text-zinc-700 max-w-xs mx-auto text-sm font-medium group-hover/empty:text-zinc-600 transition-colors">Your creative history will appear here once you start architecting your vision.</p>
+              <h3 className="text-2xl font-bold text-zinc-600 mb-3 tracking-tight group-hover/empty:text-zinc-300 transition-colors relative z-10">Awaiting Architecture</h3>
+              <p className="text-zinc-700 max-w-xs mx-auto text-sm font-medium group-hover/empty:text-zinc-500 transition-colors relative z-10">The agent is on standby. Your creative history will appear here once you start architecting your vision.</p>
             </div>
           )}
         </div>

@@ -22,14 +22,18 @@ interface HomeProps {
 export default function Home({ session }: HomeProps) {
   const [currentView, setCurrentView] = useState<ViewType>('create');
   const [step, setStep] = useState<Step>('brief');
-  const [settings, setSettings] = useState<VideoSettings>({
-    topic: '',
-    length: 'Short-form (60s)',
-    intensity: 'educational',
-    hookStrength: 'Aggressive Stop-Scroll',
-    twist: 'Call to Action Focus',
-    niche: 'self-improvement',
-    triggers: [],
+  const [settings, setSettings] = useState<VideoSettings>(() => {
+    const savedModel = localStorage.getItem(`ivideo_model_${session.user.id}`) || 'gemini-2.5-flash';
+    return {
+      topic: '',
+      length: 'Short-form (60s)',
+      intensity: 'educational',
+      hookStrength: 'Aggressive Stop-Scroll',
+      twist: 'Call to Action Focus',
+      niche: 'self-improvement',
+      triggers: [],
+      model: savedModel,
+    };
   });
 
   const [productionPackage, setProductionPackage] = useState<ProductionPackage | null>(null);
@@ -62,6 +66,12 @@ export default function Home({ session }: HomeProps) {
   useEffect(() => {
     localStorage.setItem(`ivideo_credits_${session.user.id}`, credits.toString());
   }, [credits, session.user.id]);
+
+  useEffect(() => {
+    if (settings.model) {
+      localStorage.setItem(`ivideo_model_${session.user.id}`, settings.model);
+    }
+  }, [settings.model, session.user.id]);
 
   useEffect(() => {
     if (step === 'producing') {
@@ -101,7 +111,7 @@ export default function Home({ session }: HomeProps) {
     setIsResearching(true);
     setError(null);
     try {
-      const result = await performDeepResearch(settings.topic, settings.niche);
+      const result = await performDeepResearch(settings.topic, settings.niche, settings.model);
       setResearchResult(result);
       setShowResearchModal(true);
       setCredits(prev => prev - 20);

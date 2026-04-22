@@ -10,6 +10,7 @@ export interface VideoSettings {
   twist: string;
   niche: 'self-improvement' | 'finance';
   triggers: string[]; // IDs of selected psychological triggers
+  model?: string;
 }
 
 
@@ -258,7 +259,7 @@ Requirements:
 Return the output as a structured JSON object exactly matching the requested format.`;
 
   const response = await ai.models.generateContent({
-    model: "gemini-3-flash-preview",
+    model: settings.model || "gemini-2.5-flash",
     contents: prompt,
     config: {
       systemInstruction: getSystemInstruction(settings.niche),
@@ -324,7 +325,7 @@ Return the output as a structured JSON object exactly matching the requested for
   return JSON.parse(response.text) as ProductionPackage;
 }
 
-export async function performDeepResearch(topic: string, niche: string): Promise<ResearchResult> {
+export async function performDeepResearch(topic: string, niche: string, model: string = "gemini-2.5-flash"): Promise<ResearchResult> {
   const prompt = `Perform a deep market research and trend analysis for the following topic in the ${niche} niche:
 Topic: ${topic}
 
@@ -340,7 +341,7 @@ Analyze:
 Return the research as a structured JSON object.`;
 
   const response = await ai.models.generateContent({
-    model: "gemini-3-flash-preview",
+    model: model,
     contents: prompt,
     config: {
       systemInstruction: getSystemInstruction(niche),

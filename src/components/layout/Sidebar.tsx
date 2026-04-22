@@ -101,14 +101,43 @@ export default function Sidebar({
         </div>
 
         <div className="mt-auto p-6 border-t border-zinc-800/40 bg-zinc-900/10">
-          <div className="flex items-center gap-3 mb-3 px-2">
-            <div className={cn(
-              "w-2 h-2 rounded-full transition-all duration-500 shadow-[0_0_8px_rgba(0,209,160,0.5)]",
-              isProcessing ? "bg-brand-green animate-pulse" : "bg-zinc-700"
-            )} />
-            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
-              {isProcessing ? 'Agent Active' : 'System Ready'}
-            </span>
+          <div className="flex items-center justify-between mb-4 px-2">
+            <div className="flex items-center gap-3">
+              <div className={cn(
+                "relative flex items-center justify-center w-3 h-3 transition-all duration-500",
+              )}>
+                <div className={cn(
+                  "absolute inset-0 rounded-full blur-sm transition-all duration-500",
+                  isProcessing ? "bg-brand-green/50 animate-pulse" : "bg-transparent"
+                )} />
+                <div className={cn(
+                  "w-1.5 h-1.5 rounded-full transition-all duration-500 relative z-10",
+                  isProcessing ? "bg-brand-green shadow-[0_0_8px_rgba(0,209,160,1)] animate-ping" : "bg-zinc-700"
+                )} />
+              </div>
+              <span className={cn(
+                "text-[10px] font-bold uppercase tracking-widest transition-colors duration-500",
+                isProcessing ? "text-brand-green drop-shadow-[0_0_5px_rgba(0,209,160,0.5)]" : "text-zinc-500"
+              )}>
+                {isProcessing ? 'Agent Active' : 'System Ready'}
+              </span>
+            </div>
+            
+            {/* Animated CPU/Load Bars */}
+            <div className="flex items-end gap-[2px] h-3">
+              {[...Array(5)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  animate={isProcessing ? { height: ['20%', '100%', '30%', '80%', '20%'] } : { height: '20%' }}
+                  transition={isProcessing ? { duration: 1.5, repeat: Infinity, ease: 'easeInOut', delay: i * 0.1 } : {}}
+                  className={cn(
+                    "w-1 rounded-sm transition-colors duration-500",
+                    isProcessing ? "bg-brand-green/60" : "bg-zinc-800"
+                  )}
+                  style={{ height: '20%' }}
+                />
+              ))}
+            </div>
           </div>
           <div className="mb-4 px-2">
             <div className="flex items-center justify-between mb-1.5">
