@@ -24,13 +24,14 @@ export default function Home({ session }: HomeProps) {
   const [step, setStep] = useState<Step>('brief');
   const [settings, setSettings] = useState<VideoSettings>(() => {
     const savedModel = localStorage.getItem(`ivideo_model_${session.user.id}`) || 'gemini-2.5-flash';
+    const savedNiche = localStorage.getItem(`ivideo_niche_${session.user.id}`) as 'finance' | 'self-improvement' || 'finance';
     return {
       topic: '',
       length: 'Short-form (60s)',
       intensity: 'educational',
       hookStrength: 'Aggressive Stop-Scroll',
       twist: 'Call to Action Focus',
-      niche: 'self-improvement',
+      niche: savedNiche,
       triggers: [],
       model: savedModel,
     };
@@ -71,7 +72,10 @@ export default function Home({ session }: HomeProps) {
     if (settings.model) {
       localStorage.setItem(`ivideo_model_${session.user.id}`, settings.model);
     }
-  }, [settings.model, session.user.id]);
+    if (settings.niche) {
+      localStorage.setItem(`ivideo_niche_${session.user.id}`, settings.niche);
+    }
+  }, [settings.model, settings.niche, session.user.id]);
 
   useEffect(() => {
     if (step === 'producing') {

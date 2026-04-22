@@ -149,7 +149,7 @@ export default function BriefView({
           </div>
 
           <div className="flex bg-zinc-900/50 p-1 rounded-2xl border border-zinc-800/50 w-full lg:w-auto">
-            {(['self-improvement', 'finance'] as const).map((n) => (
+            {(['finance', 'self-improvement'] as const).map((n) => (
               <button
                 key={n}
                 onClick={() => setSettings({ ...settings, niche: n })}
