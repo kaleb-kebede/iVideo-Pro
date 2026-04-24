@@ -1,15 +1,15 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { 
-  Video, 
-  ArrowRight, 
-  Play, 
-  Cpu, 
-  Zap, 
-  Shield, 
-  Layout, 
-  Terminal, 
-  CheckCircle2, 
+import {
+  Video,
+  ArrowRight,
+  Play,
+  Cpu,
+  Zap,
+  Shield,
+  Layout,
+  Terminal,
+  CheckCircle2,
   Users,
   Sparkles,
   ChevronRight,
@@ -36,17 +36,14 @@ export default function LandingPage({ onLaunch, onSignIn }: LandingPageProps) {
     <div className="min-h-screen bg-brand-dark text-zinc-100 font-sans selection:bg-brand-green/30 overflow-x-hidden">
       {/* Grid Background */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff03_1px,transparent_1px),linear-gradient(to_bottom,#ffffff03_1px,transparent_1px)] bg-[size:60px_60px] pointer-events-none" />
-      
+
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 border-b border-zinc-800/40 bg-brand-dark/60 backdrop-blur-2xl">
         <div className="max-w-7xl mx-auto px-4 md:px-8 h-20 md:h-24 flex items-center justify-between">
-          <div className="flex items-center gap-3 md:gap-4 group cursor-pointer">
-            <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-brand-green flex items-center justify-center shadow-xl shadow-brand-green/20 group-hover:shadow-brand-green/40 transition-all duration-500">
-              <Video className="w-6 h-6 md:w-7 md:h-7 text-black" />
+          <div className="flex items-center group cursor-pointer">
+            <div className="h-12 md:h-16 w-32 md:w-40 rounded-xl md:rounded-2xl overflow-hidden flex items-center justify-start transition-all duration-500 group-hover:scale-105">
+              <img src="/logo.png" alt="iVideo Pro" className="w-full h-full object-cover object-center scale-[1.15]" />
             </div>
-            <span className="font-bold text-xl md:text-2xl tracking-tighter text-white">
-              iVideo Pro
-            </span>
           </div>
 
           <nav className="hidden lg:flex items-center gap-10">
@@ -56,9 +53,9 @@ export default function LandingPage({ onLaunch, onSignIn }: LandingPageProps) {
               { name: 'Pricing', href: '#pricing' },
               { name: 'Showcase', href: '#' }
             ].map((item) => (
-              <a 
-                key={item.name} 
-                href={item.href} 
+              <a
+                key={item.name}
+                href={item.href}
                 className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500 hover:text-brand-green transition-colors"
                 onClick={(e) => {
                   if (item.href.startsWith('#')) {
@@ -73,13 +70,13 @@ export default function LandingPage({ onLaunch, onSignIn }: LandingPageProps) {
           </nav>
 
           <div className="flex items-center gap-4 md:gap-8">
-            <button 
+            <button
               onClick={onSignIn}
               className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-zinc-500 hover:text-white transition-colors"
             >
               Sign In
             </button>
-            <button 
+            <button
               onClick={onLaunch}
               className="bg-brand-green hover:bg-brand-green/90 text-black font-bold px-4 md:px-8 py-2.5 md:py-3.5 rounded-xl md:rounded-2xl text-[10px] md:text-xs transition-all shadow-xl shadow-brand-green/20 hover:scale-105 active:scale-95"
             >
@@ -101,18 +98,18 @@ export default function LandingPage({ onLaunch, onSignIn }: LandingPageProps) {
               <Sparkles className="w-3 h-3 md:w-3.5 md:h-3.5" />
               Agentic Production Suite
             </div>
-            
+
             <h1 className="text-5xl md:text-7xl lg:text-[10rem] font-bold mb-8 md:mb-10 tracking-tighter leading-[0.9] text-white">
               Viral <span className="text-brand-green">Architect</span> <br />
               <span className="text-zinc-800">Autonomous.</span>
             </h1>
-            
+
             <p className="text-zinc-500 text-lg md:text-xl lg:text-2xl leading-relaxed max-w-3xl mx-auto mb-12 md:text-16 font-medium">
               Deploy a specialized AI agent pipeline that researches market trends, architects high-retention scripts, and designs consistent visual storyboards with superhuman precision.
             </p>
 
             <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-4 md:gap-6 mb-16 md:mb-24">
-              <button 
+              <button
                 onClick={onLaunch}
                 className="bg-brand-green hover:bg-brand-green/90 text-black font-bold px-8 md:px-12 py-4 md:py-5 rounded-2xl md:rounded-[2rem] flex items-center justify-center gap-3 transition-all shadow-2xl shadow-brand-green/30 group text-base md:text-lg"
               >
@@ -136,7 +133,7 @@ export default function LandingPage({ onLaunch, onSignIn }: LandingPageProps) {
             <div className="absolute inset-0 bg-brand-green/10 blur-[160px] rounded-full pointer-events-none" />
             <div className="relative bg-brand-card/80 backdrop-blur-3xl border border-zinc-800/40 rounded-[2rem] md:rounded-[3rem] p-6 md:p-12 shadow-2xl overflow-hidden min-w-[800px] lg:min-w-0">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-brand-green/20 to-transparent" />
-              
+
               {/* Mockup Content */}
               <div className="flex items-center justify-between mb-12 md:mb-16 border-b border-zinc-800/40 pb-8">
                 <div className="flex items-center gap-4 md:gap-8">
@@ -177,7 +174,7 @@ export default function LandingPage({ onLaunch, onSignIn }: LandingPageProps) {
                     <Globe className="w-3 h-3" /> YouTube Trends Live
                   </div>
                 </div>
-                
+
                 <div className="grid grid-cols-3 gap-6">
                   {['Psychology of Habits', 'Dopamine Detox', 'Productivity Hacks'].map((keyword, i) => (
                     <div key={i} className="bg-zinc-950/50 border border-zinc-800/50 rounded-2xl p-6 flex items-center justify-between group hover:border-brand-green/30 transition-all">
@@ -343,7 +340,7 @@ export default function LandingPage({ onLaunch, onSignIn }: LandingPageProps) {
                   </div>
                 ))}
               </div>
-              <button 
+              <button
                 onClick={onLaunch}
                 className="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-bold py-3.5 md:py-4 rounded-xl md:rounded-2xl transition-all border border-zinc-800 text-xs md:text-sm"
               >
@@ -381,7 +378,7 @@ export default function LandingPage({ onLaunch, onSignIn }: LandingPageProps) {
                   </div>
                 ))}
               </div>
-              <button 
+              <button
                 onClick={onLaunch}
                 className="w-full bg-brand-green hover:bg-brand-green/90 text-black font-bold py-3.5 md:py-4 rounded-xl md:rounded-2xl transition-all shadow-xl shadow-brand-green/20 text-xs md:text-sm"
               >
@@ -416,7 +413,7 @@ export default function LandingPage({ onLaunch, onSignIn }: LandingPageProps) {
                   </div>
                 ))}
               </div>
-              <button 
+              <button
                 onClick={onLaunch}
                 className="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-bold py-3.5 md:py-4 rounded-xl md:rounded-2xl transition-all border border-zinc-800 text-xs md:text-sm"
               >
@@ -439,13 +436,13 @@ export default function LandingPage({ onLaunch, onSignIn }: LandingPageProps) {
             Join the world's most innovative channels utilizing agentic production to dominate their niche.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4 md:gap-8 mb-16">
-            <button 
+            <button
               onClick={onLaunch}
               className="bg-brand-green hover:bg-brand-green/90 text-black font-bold px-10 md:px-14 py-4 md:py-6 rounded-2xl md:rounded-[2.5rem] transition-all shadow-2xl shadow-brand-green/30 text-lg md:text-xl hover:scale-105 active:scale-95"
             >
               Start Production
             </button>
-            <button 
+            <button
               onClick={() => document.querySelector('#pricing')?.scrollIntoView({ behavior: 'smooth' })}
               className="bg-zinc-900/40 hover:bg-zinc-800 border border-zinc-800/50 px-10 md:px-14 py-4 md:py-6 rounded-2xl md:rounded-[2.5rem] font-bold transition-all text-lg md:text-xl text-zinc-400"
             >
@@ -460,19 +457,16 @@ export default function LandingPage({ onLaunch, onSignIn }: LandingPageProps) {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-12 md:gap-16">
             <div className="space-y-6 md:space-y-8 max-w-md">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-brand-green flex items-center justify-center">
-                  <Video className="w-6 h-6 text-black" />
+              <div className="flex items-center">
+                <div className="h-12 w-32 rounded-xl overflow-hidden flex items-center justify-start shadow-lg shadow-brand-green/10">
+                  <img src="/logo.png" alt="iVideo Pro" className="w-full h-full object-cover object-center scale-[1.15]" />
                 </div>
-                <span className="font-bold text-2xl tracking-tighter text-white">
-                  iVideo Pro
-                </span>
               </div>
               <p className="text-base md:text-lg text-zinc-600 leading-relaxed font-medium">
                 Empowering the next generation of storytellers with autonomous AI systems.
               </p>
             </div>
-            
+
             <div className="flex flex-wrap gap-8 md:gap-16">
               {[
                 { name: 'Engine', href: '#features' },
@@ -480,9 +474,9 @@ export default function LandingPage({ onLaunch, onSignIn }: LandingPageProps) {
                 { name: 'Privacy', href: '#' },
                 { name: 'Terms', href: '#' }
               ].map((item) => (
-                <a 
-                  key={item.name} 
-                  href={item.href} 
+                <a
+                  key={item.name}
+                  href={item.href}
                   className="text-[10px] md:text-[11px] font-bold uppercase tracking-[0.3em] text-zinc-700 hover:text-white transition-colors"
                   onClick={(e) => {
                     if (item.href.startsWith('#')) {
