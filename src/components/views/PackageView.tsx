@@ -279,6 +279,12 @@ export default function PackageView({
                       <span className="text-xs font-bold text-white uppercase">{scene.overlay_text}</span>
                     </div>
                   )}
+                  {scene.graphical_overlays && scene.graphical_overlays.toLowerCase() !== 'none' && (
+                    <div className="mt-2 bg-red-500/5 border border-red-500/20 rounded-lg p-2.5 inline-block ml-2">
+                      <span className="text-[9px] font-bold text-red-400 uppercase tracking-widest block mb-1">Graphic Overlay</span>
+                      <span className="text-xs font-medium text-red-300">{scene.graphical_overlays}</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className={cn(

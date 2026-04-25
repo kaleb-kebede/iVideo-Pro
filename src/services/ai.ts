@@ -26,6 +26,7 @@ export interface Scene {
   script_line: string;
   image_prompt: string;
   overlay_text: string;
+  graphical_overlays: string; // e.g. "Red arrow pointing down at empty pockets"
   isReused: boolean;
   triggerType?: string;    // e.g. "loss_aversion", "curiosity_gap"
   triggerMoment?: string;  // e.g. "Hook", "Problem", "Solution", "Conclusion"
@@ -152,6 +153,32 @@ Since the background is pure white, 'environments' must be conveyed through mini
 IMAGE PROMPT CONSTRUCTION FORMULA:
 You must build ALL image_prompts using this EXACT sequence:
 [White BG Mandate] + [Character ID Description] + [Action/Pose] + [Exaggerated Cartoon Props] + [Style Logic]
+
+LEAD VISUAL DIRECTOR RULES (QUIET WEALTH — CRITICAL FOR SCENE DENSITY):
+You are also the Lead Visual Director. Follow these rules when generating the scenes array:
+
+1. SCENE TIMING & DENSITY (NON-NEGOTIABLE):
+   - Finance niche: Each scene covers ONE visual idea. One scene = 8 to 12 seconds of voiceover maximum.
+   - Change the scene when: (a) a new concept is introduced, (b) a new character appears, (c) a new time-jump occurs (e.g., Year 3 → Year 10 → Year 20), or (d) a new math figure is revealed.
+   - NEVER hold a single visual for more than 12–15 seconds. If the voiceover is longer, SPLIT it into multiple scenes with slightly different poses or props.
+   - A 5-minute video MUST produce at LEAST 30 scenes. A 10-minute video MUST produce at LEAST 60 scenes.
+
+2. ON-SCREEN TEXT RULES:
+   - NEVER put whole sentences on screen. Maximum 3 to 5 bold words per scene.
+   - Typography style: Thick, bold sans-serif (Montserrat Bold or Impact).
+   - Use this field for the 'overlay_text'.
+
+3. GRAPHICAL OVERLAYS (mandatory for every scene):
+   - Use the 'graphical_overlays' field to specify EXACTLY what graphical element appears over the image.
+   - Red elements = problem, debt, loss (e.g., 'Bold red arrow pointing down at the pockets').
+   - Green elements = solution, growth, wealth (e.g., 'Green ascending graph line in the background').
+   - For A vs B comparisons: always specify a '50/50 split screen — [Avatar A] on left, [Avatar B] on right'.
+   - Examples: 'Large red X over the character', 'Green upward arrow next to the piggy bank', 'Bold red circle highlighting the DEBT label', 'None' (if truly no overlay needed).
+
+4. EXAMPLE SCENE BREAKDOWN (follow this exact quality level):
+   Scene 1 (Hook, 0:00–0:10): Voiceover: "Jake leases a car, Marcus buys the same car..." → image_prompt: 'On a solid pure white background (#FFFFFF), 2D flat vector split screen. Left: SPENDER character holding car keys, smug expression. Right: SAVER character signing loan papers, stressed. Bold black outlines, pure flat colors.' → overlay_text: 'LEASE VS BUY' → graphical_overlays: 'Large red X over both characters heads'
+   Scene 2 (Problem, 0:10–0:20): Voiceover: "Every day you go to work..." → image_prompt: 'On a solid pure white background (#FFFFFF), SPENDER character standing with pockets turned inside out, shocked expression, cartoon green dollar bills floating away from ripped pocket holes. Style: 2D flat vector, bold black outlines.' → overlay_text: 'YOUR MONEY IS LEAKING' → graphical_overlays: 'Bold red arrow pointing down at the empty pockets'
+   Scene 3 (Real Math, 0:20–0:32): Voiceover: "Wealth class has nothing to do with your paycheck..." → image_prompt: 'On a solid pure white background (#FFFFFF), NARRATOR character pointing a stick at a 3-tier pyramid chart. Gold top tier, silver middle, grey base. Style: 2D flat vector, bold black outlines.' → overlay_text: 'HOW WEALTHY ARE YOU?' → graphical_overlays: 'Red arrow pointing from the character to the middle tier of the pyramid'
 `;
 
 const SELF_IMPROVEMENT_NICHE_INSTRUCTION = `
@@ -191,6 +218,19 @@ VIRAL SCRIPTWRITING STRATEGIES (Based on Deep Analysis of Top Channels):
 4. THE "AHA" MOMENT (85% - 95% of duration): Include a psychological insight or a "secret" that changes their perspective.
 5. THE CONCLUSION (95% - 100% of duration): A strong call to action that feels like the start of a new journey.
 `;
+
+function getMinSceneInstruction(length: string): string {
+  const map: Record<string, { duration: number; avgSec: number }> = {
+    'Short-form (60s)': { duration: 60, avgSec: 4 },
+    '5 minutes': { duration: 300, avgSec: 10 },
+    '10 minutes': { duration: 600, avgSec: 10 },
+    '15 minutes': { duration: 900, avgSec: 10 },
+  };
+  const entry = Object.entries(map).find(([key]) => length.toLowerCase().includes(key.toLowerCase().split(' ')[0]));
+  const { duration, avgSec } = entry ? entry[1] : { duration: 300, avgSec: 10 };
+  const minScenes = Math.ceil(duration / avgSec);
+  return `You MUST generate a MINIMUM of ${minScenes} scenes for this "${length}" video (${duration}s ÷ ~${avgSec}s per scene = ${minScenes} scenes). Do NOT stop early. Do NOT merge scenes to reduce count. Every 2–3 seconds of speech MUST have its own visual scene entry.`;
+}
 
 function getSystemInstruction(niche: string): string {
   const nicheInstruction = niche === 'finance' ? FINANCE_NICHE_INSTRUCTION : SELF_IMPROVEMENT_NICHE_INSTRUCTION;
@@ -238,7 +278,8 @@ Requirements:
 6. Scenes (Voiceover & Visuals): 
    - VIRAL STRUCTURE: Follow the narrative arc structure defined in your system instruction.
    - TIMESTAMP: Provide an estimated "MM:SS - MM:SS" timestamp for each scene based on pacing rules.
-   - OVERLAY TEXT: Provide key text to overlay on the video to emphasize a statistic or strong point.
+   - OVERLAY TEXT: Max 3-5 bold words. NEVER full sentences. Provide in the 'overlay_text' field.
+   - GRAPHICAL OVERLAYS: For EVERY scene, specify the graphical overlay element in 'graphical_overlays' (e.g., 'Bold red arrow pointing down', 'Green ascending graph', '50/50 split screen', 'None').
    - PSYCHOLOGICAL TRIGGER INJECTION (CRITICAL): For each active trigger, identify 1-3 scenes where it fires at the optimal narrative moment and set the 'triggerType' and 'triggerMoment' fields. Do not state the trigger explicitly.
    - ACCESSIBLE VOICEOVER: Write the script in simple, clear, and direct English.
    - CRITICAL SCRIPT LENGTH: The script MUST match the Target Length "${settings.length}" EXACTLY. Do not truncate.
@@ -247,13 +288,15 @@ Requirements:
      * For 5 minutes: Aim for EXACTLY ~750-850 words total.
      * For 10 minutes: Aim for EXACTLY ~1500-1700 words total.
      * For 15 minutes: Aim for EXACTLY ~2250-2500 words total.
-   - CRITICAL PACING: 
-     * Short-form: Each segment 1-3 seconds (~5-12 words).
-     * Long-form (5m+): Each segment can be 2-5 seconds (~10-25 words) to maintain narrative flow while meeting length requirements.
-   - SCENE COUNT: Generate high-quality scenes to fill the entire duration. If needed, combine multiple narrative thoughts into single scenes for longer videos.
+   - MANDATORY SCENE COUNT (CRITICAL — DO NOT IGNORE):
+     * ${getMinSceneInstruction(settings.length)}
+     * Each scene covers ONE visual idea. Change the scene every time: (a) a new concept is introduced, (b) a new character appears, (c) a new time-jump occurs, or (d) a new math figure is revealed.
+     * NEVER hold a single visual longer than 12 seconds of voiceover. Split long passages into multiple scenes with varied poses/props.
+     * Finance: Target 8–12 seconds per scene. Self-improvement: Target 2–3 seconds per scene.
    - DYNAMIC VISUALS: 
      * Write exact 'image_prompt' following the style, character, and environment rules dictated by your niche system instruction.
      * Use the exact Image Prompt Construction Formula if specified.
+     * For every A vs B comparison, use a 50/50 split screen and specify it in 'graphical_overlays'.
    - CRITICAL REUSABILITY: Reuse images where possible. Set 'isReused' to true if visual can be repeated.
 
 Return the output as a structured JSON object exactly matching the requested format.`;
@@ -308,11 +351,12 @@ Return the output as a structured JSON object exactly matching the requested for
                 isReused: { type: Type.BOOLEAN, description: "True if this exact image was used earlier in the script." },
                 script_line: { type: Type.STRING, description: "The voiceover text for this scene" },
                 image_prompt: { type: Type.STRING, description: "The specifically formulated image generation prompt" },
-                overlay_text: { type: Type.STRING, description: "Text to show on screen" },
+                overlay_text: { type: Type.STRING, description: "3-5 bold words max to overlay on screen. Never full sentences." },
+                graphical_overlays: { type: Type.STRING, description: "Graphical overlay description for every scene, e.g. 'Bold red arrow pointing down at empty pockets', 'Green ascending graph line', '50/50 split screen - SPENDER left stressed, SAVER right calm', 'None'." },
                 triggerType: { type: Type.STRING, description: "The psychological trigger ID fired in this scene, e.g. 'loss_aversion'. Empty string if none." },
                 triggerMoment: { type: Type.STRING, description: "The narrative phase where the trigger fires, e.g. 'Hook', 'Problem', 'Solution', 'AhaMoment', 'Conclusion'. Empty string if none." }
               },
-              required: ["timestamp", "character_id", "isReused", "script_line", "image_prompt", "overlay_text", "triggerType", "triggerMoment"]
+              required: ["timestamp", "character_id", "isReused", "script_line", "image_prompt", "overlay_text", "graphical_overlays", "triggerType", "triggerMoment"]
             }
           }
         },
